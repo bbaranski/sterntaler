@@ -160,6 +160,29 @@ public class BriefvorlageDialogController {
         }
     }
 
+    /** Holt die Vorlagen, die Sterntaler mitbringt. In einer neu angelegten Kasse sind sie schon
+     * da; hier bekommt man sie nachtraeglich - etwa in einer gewachsenen Kasse oder nachdem eine
+     * davon geloescht wurde. Vorhandene Vorlagen bleiben unberuehrt, auch die in Word
+     * angepassten. */
+    @FXML
+    private void onMitgelieferteVorlagen() {
+        fehlerLabel.setText("");
+        try {
+            int angelegt = ctx.briefvorlageService.legeMitgelieferteVorlagenAn();
+            lade();
+            onNeu();
+            Alert hinweis = new Alert(Alert.AlertType.INFORMATION, angelegt == 0
+                    ? "Es waren schon alle mitgelieferten Vorlagen vorhanden - nichts geändert."
+                    : angelegt + (angelegt == 1 ? " Vorlage" : " Vorlagen") + " hinzugefügt. "
+                            + "Die Word-Dateien liegen im Vorlagen-Ordner neben der Datenbank und "
+                            + "lassen sich dort beliebig anpassen.");
+            hinweis.setHeaderText("Mitgelieferte Vorlagen");
+            hinweis.showAndWait();
+        } catch (IOException | RuntimeException e) {
+            fehlerLabel.setText("Mitgelieferte Vorlagen konnten nicht angelegt werden: " + e.getMessage());
+        }
+    }
+
     @FXML
     private void onSchliessen() {
         ((Stage) nameField.getScene().getWindow()).close();

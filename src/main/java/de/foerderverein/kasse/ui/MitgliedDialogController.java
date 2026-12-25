@@ -68,7 +68,7 @@ public class MitgliedDialogController {
         anredeCombo.setConverter(new StringConverter<>() {
             @Override
             public String toString(Anrede anrede) {
-                return anredeText(anrede);
+                return Anrede.text(anrede);
             }
 
             @Override
@@ -77,7 +77,7 @@ public class MitgliedDialogController {
                     return null;
                 }
                 for (Anrede anrede : Anrede.values()) {
-                    if (anredeText(anrede).equals(text)) {
+                    if (anrede.text().equals(text)) {
                         return anrede;
                     }
                 }
@@ -124,17 +124,6 @@ public class MitgliedDialogController {
 
     public boolean isGespeichert() {
         return gespeichert;
-    }
-
-    private static String anredeText(Anrede anrede) {
-        if (anrede == null) {
-            return "";
-        }
-        return switch (anrede) {
-            case HERR -> "Herr";
-            case FRAU -> "Frau";
-            case FAMILIE -> "Familie";
-        };
     }
 
     /** Rein informativer Hinweis (siehe IbanPruefung) - blockiert das Speichern bewusst nicht,

@@ -2,6 +2,7 @@ package de.foerderverein.kasse.service;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,6 +45,64 @@ public class BriefvorlageService {
             throw new IllegalArgumentException("Bitte zuerst eine Word-Datei (.docx) auswaehlen.");
         }
         return repository.speichern(vorlage);
+    }
+
+    /** Legt die mitgelieferten Vorlagen (siehe MitgelieferteVorlagen) im Vorlagenordner und in der
+     * Datenbank an und liefert, wie viele tatsaechlich hinzugekommen sind.
+     *
+     * <p>Uebersprungen wird, was schon da ist - und zwar aus zwei Gruenden getrennt geprueft:
+     * eine Vorlage gleichen Namens, weil briefvorlage.name in der Datenbank UNIQUE ist und ein
+     * blindes Einfuegen mitten im Programmstart fehlschlagen wuerde, und eine Datei, die im
+     * Vorlagenordner schon so heisst, weil ladeDateiHoch mit REPLACE_EXISTING kopiert. In Word
+     * angepasste Vorlagen bleiben damit unberuehrt.
+     *
+     * <p>Aufgerufen wird das an zwei Stellen: einmalig fuer eine frisch angelegte Datenbank
+     * (AppContext.create) und auf Knopfdruck in der Vorlagenverwaltung - wer eine Vorlage
+     * loescht, bekommt sie also nicht beim naechsten Start zurueck, kann sie aber jederzeit
+     * selbst wieder holen. */
+    public int legeMitgelieferteVorlagenAn() throws IOException {
+        List<String> vorhandeneNamen = findAll().stream()
+                .map(vorhanden -> vorhanden.getName().toLowerCase(Locale.ROOT))
+                .toList();
+
+        int hinzugefuegt = 0;
+        for (MitgelieferteVorlagen.Vorlage mitgeliefert : MitgelieferteVorlagen.ALLE) {
+            if (vorhandeneNamen.contains(mitgeliefert.name().toLowerCase(Locale.ROOT))) {
+                continue;
+            }
+            String zielname = VorlageDateiName.zielname(mitgeliefert.name(), mitgeliefert.dateiname());
+            if (Files.exists(vorlagenVerzeichnis.resolve(zielname))) {
+                continue;
+            }
+            uebernehmen(mitgeliefert);
+            hinzugefuegt++;
+        }
+        return hinzugefuegt;
+    }
+
+    /** Schreibt die Vorlage aus dem Klassenpfad in eine temporaere Datei und laesst sie dann vom
+     * regulaeren Weg uebernehmen - so gelten Endungspruefung, Namensbildung und
+     * Datenbankeintrag unveraendert, es gibt keinen zweiten Kopierweg. Die temporaere Datei
+     * traegt bewusst den gedachten Dateinamen: ladeDateiHoch bildet den Zielnamen daraus. */
+    private void uebernehmen(MitgelieferteVorlagen.Vorlage mitgeliefert) throws IOException {
+        Path ordner = Files.createTempDirectory("sterntaler-vorlagen");
+        Path temp = ordner.resolve(mitgeliefert.dateiname());
+        try (InputStream quelle = getClass().getResourceAsStream(mitgeliefert.ressource())) {
+            if (quelle == null) {
+                throw new IOException("Mitgelieferte Vorlage fehlt im Programm: " + mitgeliefert.ressource()
+                        + " - siehe <resources> in der pom.xml");
+            }
+            Files.copy(quelle, temp, StandardCopyOption.REPLACE_EXISTING);
+
+            Briefvorlage vorlage = new Briefvorlage();
+            vorlage.setName(mitgeliefert.name());
+            vorlage.setBetreff(mitgeliefert.betreff());
+            vorlage.setBrieftext(mitgeliefert.brieftext());
+            speichern(vorlage, temp.toFile());
+        } finally {
+            Files.deleteIfExists(temp);
+            Files.deleteIfExists(ordner);
+        }
     }
 
     public void entfernen(Briefvorlage vorlage) {

@@ -14,6 +14,7 @@ import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import de.foerderverein.kasse.domain.Anrede;
 import de.foerderverein.kasse.domain.Briefvorlage;
 import de.foerderverein.kasse.domain.Mitglied;
 import de.foerderverein.kasse.domain.Verein;
@@ -118,6 +119,70 @@ class SerienbriefServiceTest {
             String xml = brieftextAbsatz.getCTP().xmlText();
             assertEquals(2, xml.split("<w:br/>", -1).length - 1, xml);
             assertTrue(brieftextAbsatz.getText().contains("Zeile drei"), brieftextAbsatz.getText());
+        }
+    }
+
+    /** Die Briefanrede bildet das Programm, damit eine Vorlage sie nicht aus Anrede und Nachname
+     * zusammenstueckeln muss - die mitgelieferten Vorlagen bauen darauf. */
+    @Test
+    void briefanredeRichtetSichNachDerAnredeDesMitglieds() throws IOException {
+        Path anredeVorlage = vorlagenVerzeichnis.resolve("anrede.docx");
+        try (XWPFDocument doc = new XWPFDocument()) {
+            doc.createParagraph().createRun().setText("{{Briefanrede}}");
+            doc.createParagraph().createRun().setText("Anredefeld: {{Anrede}}");
+            try (var out = Files.newOutputStream(anredeVorlage)) {
+                doc.write(out);
+            }
+        }
+        Briefvorlage mitAnrede = new Briefvorlage();
+        mitAnrede.setName("Anrede");
+        mitAnrede.setBetreff("Anrede");
+        mitAnrede.setBrieftext("Text");
+        mitAnrede.setSpeicherpfad("anrede.docx");
+
+        Mitglied frau = mitglied("Erika", "Musterfrau", "Seminarstr. 6a", "47441", "Moers", null);
+        frau.setAnrede(Anrede.FRAU);
+        Mitglied herr = mitglied("Max", "Mustermann", "Hauptstr. 1", "47441", "Moers", null);
+        herr.setAnrede(Anrede.HERR);
+        Mitglied familie = mitglied("", "Beispiel", "Weg 2", "47441", "Moers", null);
+        familie.setAnrede(Anrede.FAMILIE);
+        Mitglied ohneAnrede = mitglied("Kim", "Namenlos", "Gasse 3", "47441", "Moers", null);
+
+        Path ziel = Files.createTempDirectory("kasse-anrede-test").resolve("anrede.docx");
+        service.erstelleSammeldruckDocx(mitAnrede, List.of(frau, herr, familie, ohneAnrede),
+                "Text", "F. Thies", "Schriftführerin", ziel);
+
+        try (XWPFDocument erzeugt = new XWPFDocument(Files.newInputStream(ziel))) {
+            String text = String.join("\n", erzeugt.getParagraphs().stream().map(XWPFParagraph::getText).toList());
+
+            assertTrue(text.contains("Sehr geehrte Frau Musterfrau,"), text);
+            assertTrue(text.contains("Sehr geehrter Herr Mustermann,"), text);
+            assertTrue(text.contains("Sehr geehrte Familie Beispiel,"), text);
+            // Ohne Anrede lieber unpersoenlich als "Sehr geehrte  Namenlos,".
+            assertTrue(text.contains("Sehr geehrte Damen und Herren,"), text);
+            assertTrue(text.contains("Anredefeld: Frau"), text);
+            assertTrue(text.contains("Anredefeld: Herr"), text);
+        }
+    }
+
+    /** Ohne Vereinsdatensatz standen die Vereinsplatzhalter unersetzt im Brief - beim ersten
+     * Serienbrief einer frischen Kasse genau der Normalfall. */
+    @Test
+    void ohneVereinsdatenBleibenDieVereinsplatzhalterLeer() throws IOException {
+        Database ohneVerein = TestDatabase.create();
+        Path verzeichnis = Files.createTempDirectory("kasse-ohne-verein");
+        schreibeVorlage(verzeichnis.resolve("vorlage.docx"));
+        SerienbriefService dienst = new SerienbriefService(verzeichnis, new VereinRepository(ohneVerein));
+
+        Path ziel = Files.createTempDirectory("kasse-ohne-verein-ziel").resolve("brief.docx");
+        dienst.erstelleSammeldruckDocx(vorlage,
+                List.of(mitglied("Erika", "Musterfrau", "Seminarstr. 6a", "47441", "Moers", null)),
+                "Text", "F. Thies", "Schriftführerin", ziel);
+
+        try (XWPFDocument erzeugt = new XWPFDocument(Files.newInputStream(ziel))) {
+            String text = String.join("\n", erzeugt.getParagraphs().stream().map(XWPFParagraph::getText).toList());
+            assertFalse(text.contains("{{VereinsName}}"), text);
+            assertTrue(text.contains("Erika Musterfrau"), text);
         }
     }
 

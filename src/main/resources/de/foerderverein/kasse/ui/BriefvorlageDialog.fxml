@@ -51,6 +51,8 @@
                     <Button fx:id="loeschenButton" text="Löschen" onAction="#onLoeschen" HBox.hgrow="ALWAYS"
                             maxWidth="Infinity" disable="true" />
                 </HBox>
+                <Button text="Mitgelieferte Vorlagen hinzufügen" onAction="#onMitgelieferteVorlagen"
+                        maxWidth="Infinity" />
                 <Label fx:id="fehlerLabel" styleClass="fehler-label" wrapText="true" />
             </VBox>
         </HBox>

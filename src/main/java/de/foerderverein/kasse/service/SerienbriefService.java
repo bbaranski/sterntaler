@@ -26,6 +26,7 @@ import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBody;
 
+import de.foerderverein.kasse.domain.Anrede;
 import de.foerderverein.kasse.domain.Briefvorlage;
 import de.foerderverein.kasse.domain.Mitglied;
 import de.foerderverein.kasse.domain.Verein;
@@ -47,10 +48,14 @@ public class SerienbriefService {
     private static final Pattern PLATZHALTER_MUSTER = Pattern.compile("\\{\\{\\s*(\\w+)\\s*\\}\\}");
     private static final String ALLGEMEINE_ANREDE = "Liebe Mitglieder,";
 
+    /** Rueckfall, wenn sich aus Anrede und Nachname keine persoenliche Briefanrede bilden
+     * laesst - besser als eine Zeile, in der ein Name fehlt. */
+    private static final String ALLGEMEINE_BRIEFANREDE = "Sehr geehrte Damen und Herren,";
+
     public static final List<String> BEKANNTE_PLATZHALTER = List.of(
-            "Vorname", "Nachname", "Strasse", "Plz", "Ort", "Datum", "Brieftext",
-            "SignaturName", "SignaturRolle", "VereinsName", "VereinsStrasse", "VereinsPlz",
-            "VereinsOrt", "VereinsTelefon", "VereinsEmail", "Bankverbindung");
+            "Briefanrede", "Anrede", "Vorname", "Nachname", "Strasse", "Plz", "Ort", "Datum",
+            "Brieftext", "SignaturName", "SignaturRolle", "VereinsName", "VereinsStrasse",
+            "VereinsPlz", "VereinsOrt", "VereinsTelefon", "VereinsEmail", "Bankverbindung");
 
     /** Ergebnis von erstelleMailEntwurf: ein einzelner Entwurf fuer eine Sammel-E-Mail mit allen
      * erreichbaren Mitgliedern im BCC; ohneEmail listet die dabei ausgelassenen Mitglieder. */
@@ -160,6 +165,8 @@ public class SerienbriefService {
     private Map<String, String> werteFuerMitglied(Mitglied mitglied, String brieftext, String signaturName,
                                                     String signaturRolle, Verein verein) {
         Map<String, String> werte = new LinkedHashMap<>();
+        werte.put("Briefanrede", briefanrede(mitglied));
+        werte.put("Anrede", Anrede.text(mitglied.getAnrede()));
         werte.put("Vorname", wert(mitglied.getVorname()));
         werte.put("Nachname", wert(mitglied.getNachname()));
         werte.put("Strasse", wert(mitglied.getStrasse()));
@@ -169,16 +176,34 @@ public class SerienbriefService {
         werte.put("Brieftext", wert(brieftext));
         werte.put("SignaturName", wert(signaturName));
         werte.put("SignaturRolle", wert(signaturRolle));
-        if (verein != null) {
-            werte.put("VereinsName", wert(verein.getName()));
-            werte.put("VereinsStrasse", wert(verein.getStrasse()));
-            werte.put("VereinsPlz", wert(verein.getPlz()));
-            werte.put("VereinsOrt", wert(verein.getOrt()));
-            werte.put("VereinsTelefon", wert(verein.getTelefon()));
-            werte.put("VereinsEmail", wert(verein.getEmail()));
-            werte.put("Bankverbindung", bankverbindung(verein));
-        }
+        // Auch ohne Vereinsdatensatz gesetzt, nur leer: Fehlende Schluessel liessen die
+        // Platzhalter als "{{VereinsName}}" im fertigen Brief stehen - und beim ersten Serienbrief
+        // einer frischen Kasse sind die Vereinsdaten noch nicht ausgefuellt.
+        werte.put("VereinsName", verein != null ? wert(verein.getName()) : "");
+        werte.put("VereinsStrasse", verein != null ? wert(verein.getStrasse()) : "");
+        werte.put("VereinsPlz", verein != null ? wert(verein.getPlz()) : "");
+        werte.put("VereinsOrt", verein != null ? wert(verein.getOrt()) : "");
+        werte.put("VereinsTelefon", verein != null ? wert(verein.getTelefon()) : "");
+        werte.put("VereinsEmail", verein != null ? wert(verein.getEmail()) : "");
+        werte.put("Bankverbindung", verein != null ? bankverbindung(verein) : "");
         return werte;
+    }
+
+    /** Die fertige Anredezeile: "Sehr geehrte Frau Musterfrau," - gebildet aus Anrede und
+     * Nachname, damit eine Vorlage nicht beides selbst zusammensetzen muss. Fehlt eines von
+     * beiden, steht dort die allgemeine Anrede; ein "Sehr geehrte Frau ," waere schlimmer als
+     * eine unpersoenliche Zeile. */
+    private String briefanrede(Mitglied mitglied) {
+        Anrede anrede = mitglied.getAnrede();
+        String nachname = wert(mitglied.getNachname()).trim();
+        if (anrede == null || nachname.isEmpty()) {
+            return ALLGEMEINE_BRIEFANREDE;
+        }
+        String einleitung = switch (anrede) {
+            case HERR -> "Sehr geehrter";
+            case FRAU, FAMILIE -> "Sehr geehrte";
+        };
+        return einleitung + " " + anrede.text() + " " + nachname + ",";
     }
 
     private String bankverbindung(Verein verein) {

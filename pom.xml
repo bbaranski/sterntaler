@@ -299,6 +299,20 @@
               <classpathScope>compile</classpathScope>
             </configuration>
           </execution>
+          <!-- Erzeugt die mitgelieferten Serienbriefvorlagen:
+               "mvn -o compile exec:java@vorlagen". Aus demselben Grund an keine Phase gebunden -
+               ein .docx ist ein ZIP mit Zeitstempeln. BeispielvorlagenTest bewacht, dass die
+               eingecheckten Dateien vorhanden und brauchbar sind. -->
+          <execution>
+            <id>vorlagen</id>
+            <goals>
+              <goal>java</goal>
+            </goals>
+            <configuration>
+              <mainClass>de.foerderverein.kasse.doc.Beispielvorlagen</mainClass>
+              <classpathScope>compile</classpathScope>
+            </configuration>
+          </execution>
         </executions>
       </plugin>
 

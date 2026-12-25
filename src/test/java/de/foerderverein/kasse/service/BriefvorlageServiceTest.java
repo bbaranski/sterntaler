@@ -1,5 +1,6 @@
 package de.foerderverein.kasse.service;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -39,6 +40,61 @@ class BriefvorlageServiceTest {
         assertEquals(docx.getFileName().toString(), gespeichert.getDateiname());
         assertTrue(Files.exists(service.pfadZuDatei(gespeichert)));
         assertEquals(1, service.findAll().size());
+    }
+
+    @Test
+    void legtDieMitgeliefertenVorlagenMitDateiUndDatenbankzeileAn() throws IOException {
+        int angelegt = service.legeMitgelieferteVorlagenAn();
+
+        assertEquals(MitgelieferteVorlagen.ALLE.size(), angelegt);
+        assertEquals(MitgelieferteVorlagen.ALLE.size(), service.findAll().size());
+        for (Briefvorlage vorlage : service.findAll()) {
+            assertTrue(Files.exists(service.pfadZuDatei(vorlage)), "Datei fehlt: " + vorlage.getName());
+            assertFalse(vorlage.getBetreff().isBlank());
+            assertFalse(vorlage.getBrieftext().isBlank());
+        }
+    }
+
+    /** Der zweite Aufruf darf nichts doppelt anlegen - briefvorlage.name ist UNIQUE, ein blindes
+     * Einfuegen schluege fehl. */
+    @Test
+    void einZweiterAufrufLegtNichtsDoppeltAn() throws IOException {
+        service.legeMitgelieferteVorlagenAn();
+
+        assertEquals(0, service.legeMitgelieferteVorlagenAn());
+        assertEquals(MitgelieferteVorlagen.ALLE.size(), service.findAll().size());
+    }
+
+    /** Was die Schaltflaeche in der Vorlagenverwaltung leisten soll: eine geloeschte Vorlage
+     * wiederholen, ohne die anderen anzufassen. */
+    @Test
+    void eineGeloeschteVorlageLaesstSichWiederHolen() throws IOException {
+        service.legeMitgelieferteVorlagenAn();
+        Briefvorlage geloescht = service.findAll().get(0);
+        service.entfernen(geloescht);
+
+        assertEquals(1, service.legeMitgelieferteVorlagenAn());
+        assertEquals(MitgelieferteVorlagen.ALLE.size(), service.findAll().size());
+    }
+
+    /** Eine in Word angepasste Vorlage darf das Ausliefern nicht ueberschreiben - weder die
+     * Datei noch den Eintrag. */
+    @Test
+    void vorhandeneVorlageGleichenNamensBleibtUnberuehrt() throws IOException {
+        MitgelieferteVorlagen.Vorlage mitgeliefert = MitgelieferteVorlagen.ALLE.get(0);
+        Briefvorlage eigene = neueVorlage(mitgeliefert.name());
+        eigene.setBetreff("Mein eigener Betreff");
+        service.speichern(eigene, docxDatei("eigene", "Mein Briefkopf {{Vorname}}").toFile());
+        Path datei = service.pfadZuDatei(eigene);
+        byte[] vorher = Files.readAllBytes(datei);
+
+        int angelegt = service.legeMitgelieferteVorlagenAn();
+
+        assertEquals(MitgelieferteVorlagen.ALLE.size() - 1, angelegt);
+        assertArrayEquals(vorher, Files.readAllBytes(datei), "Die eigene Word-Datei wurde verändert");
+        Briefvorlage nachher = service.findAll().stream()
+                .filter(v -> v.getName().equals(mitgeliefert.name())).findFirst().orElseThrow();
+        assertEquals("Mein eigener Betreff", nachher.getBetreff());
     }
 
     @Test

@@ -1,6 +1,10 @@
 package de.foerderverein.kasse.app;
 
+import java.io.IOException;
 import java.nio.file.Path;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import de.foerderverein.kasse.config.AppConfig;
 import de.foerderverein.kasse.hbci.CredentialStore;
@@ -33,6 +37,8 @@ import de.foerderverein.kasse.service.VereinService;
 /** Bewusst kein DI-Framework (Guice/Spring) - bei dieser Groesse reicht eine simple, manuell
  * verdrahtete Composition Root, die beim Start einmal aufgebaut wird. */
 public final class AppContext {
+
+    private static final Logger LOG = LoggerFactory.getLogger(AppContext.class);
 
     public final KontoService kontoService;
     public final KategorieService kategorieService;
@@ -76,7 +82,7 @@ public final class AppContext {
 
     public static AppContext create(Path databaseFile) {
         Database database = new Database(databaseFile);
-        database.migrate();
+        boolean datenbankNeuAngelegt = database.migrate();
 
         Path belegeVerzeichnis = AppConfig.belegeVerzeichnis(databaseFile);
         Path vorlagenVerzeichnis = AppConfig.vorlagenVerzeichnis(databaseFile);
@@ -100,6 +106,19 @@ public final class AppContext {
                 buchungRepository, kontoRepository, kategorieRepository, aktivitaetRepository,
                 geschaeftsjahrService);
         BriefvorlageService briefvorlageService = new BriefvorlageService(briefvorlageRepository, vorlagenVerzeichnis);
+        if (datenbankNeuAngelegt) {
+            // Eine frische Kasse startet mit den mitgelieferten Serienbriefvorlagen. Nur hier,
+            // nicht bei jedem Start: Wer eine Vorlage loescht, soll sie nicht wiederfinden -
+            // nachholen laesst sich das jederzeit in der Vorlagenverwaltung.
+            try {
+                int angelegt = briefvorlageService.legeMitgelieferteVorlagenAn();
+                LOG.info("{} mitgelieferte Serienbriefvorlagen angelegt", angelegt);
+            } catch (IOException e) {
+                // Kein Grund, das Oeffnen der Kasse scheitern zu lassen - die Vorlagen sind
+                // Beigabe, und die Schaltflaeche in der Vorlagenverwaltung holt sie nach.
+                LOG.warn("Mitgelieferte Serienbriefvorlagen konnten nicht angelegt werden", e);
+            }
+        }
 
         return new AppContext(
                 new KontoService(kontoRepository),

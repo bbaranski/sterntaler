@@ -244,13 +244,23 @@ Der Import ist streng: Enthält die Datei auch nur eine fehlerhafte Zeile, wird 
 
 Einladung zur Mitgliederversammlung, Beitragsbestätigung, Rundschreiben: Das Programm füllt eine Word-Vorlage für jedes ausgewählte Mitglied.
 
-**Vorlagen anlegen** — unter **Einstellungen → Serienbriefvorlagen…**. Eine Vorlage besteht aus einem Namen, einem Betreff für den E-Mail-Versand, einer Word-Datei und einem Vorschlagstext samt Signatur (Name und Rolle), den Sie beim Versand noch ändern können.
+**Drei Vorlagen bringt das Programm mit**, damit Sie nicht bei einer leeren Word-Datei anfangen müssen: *Anschreiben neue Mitglieder*, *Anschreiben nach Austritt* und *Einladung zur Mitgliederversammlung*. In einer neu angelegten Kasse sind sie von Anfang an da. Sie sind als Vorschlag gedacht: Die Word-Dateien liegen im Vorlagen-Ordner neben Ihrer Datenbankdatei und lassen sich dort mit Word beliebig umgestalten — Briefkopf, Logo, Schrift, alles. Ihre Änderungen bleiben erhalten; das Programm fasst eine vorhandene Vorlage nie wieder an.
 
-**Platzhalter in der Word-Datei** schreiben Sie in doppelten geschweiften Klammern, zum Beispiel `{{Vorname}}`. Zur Verfügung stehen alle Mitgliedsfelder:
+In einer gewachsenen Kasse, oder wenn Sie eine der drei gelöscht haben, holt die Schaltfläche **Mitgelieferte Vorlagen hinzufügen** sie nachträglich. Vorlagen, die schon vorhanden sind, bleiben dabei unberührt.
 
-`{{Anrede}}` `{{Vorname}}` `{{Nachname}}` `{{Straße}}` `{{PLZ}}` `{{Ort}}` `{{Telefon}}` `{{E-Mail}}` `{{Eintrittsdatum}}` `{{Austrittsdatum}}` `{{Status}}` `{{Jahresbeitrag}}` `{{IBAN}}` `{{BIC}}` `{{Mandatsreferenz}}` `{{Sammellastschrift}}` `{{Notiz}}`
+**Eigene Vorlagen anlegen** — unter **Einstellungen → Serienbriefvorlagen…**. Eine Vorlage besteht aus einem Namen, einem Betreff für den E-Mail-Versand, einer Word-Datei und einem Vorschlagstext samt Signatur (Name und Rolle), den Sie beim Versand noch ändern können.
 
-Dazu kommen die Vereinsdaten, etwa `{{VereinsName}}`.
+**Platzhalter in der Word-Datei** schreiben Sie in doppelten geschweiften Klammern, zum Beispiel `{{Vorname}}`. Das Programm ersetzt genau diese:
+
+| Woher | Platzhalter |
+| --- | --- |
+| Mitglied | `{{Briefanrede}}` `{{Anrede}}` `{{Vorname}}` `{{Nachname}}` `{{Strasse}}` `{{Plz}}` `{{Ort}}` |
+| Verein | `{{VereinsName}}` `{{VereinsStrasse}}` `{{VereinsPlz}}` `{{VereinsOrt}}` `{{VereinsTelefon}}` `{{VereinsEmail}}` `{{Bankverbindung}}` |
+| Versand | `{{Brieftext}}` `{{SignaturName}}` `{{SignaturRolle}}` `{{Datum}}` |
+
+`{{Briefanrede}}` ist die fertige Anredezeile aus Anrede und Nachname: „Sehr geehrte Frau Musterfrau,". Ist beim Mitglied keine Anrede hinterlegt, steht dort „Sehr geehrte Damen und Herren,". `{{Datum}}` ist der Tag, an dem Sie die Briefe erzeugen, `{{Bankverbindung}}` setzt sich aus IBAN, BIC und Bankname des Vereins zusammen.
+
+Andere Schreibweisen bleiben stehen, wie sie sind: Steht in der Vorlage `{{Telefon}}`, finden Sie das im fertigen Brief wörtlich wieder. Platzhalter enthalten außerdem keine Umlaute — deshalb `{{Strasse}}` und nicht `{{Straße}}`.
 
 **Eine Regel beim Vorlagenbau:** Mitgliederbezogene Platzhalter gehören in den Textkörper des Dokuments, nicht in Kopf- oder Fußzeile. Die Kopfzeile ist in einem zusammengeführten Dokument für alle Briefe dieselbe und kann deshalb nicht je Empfänger wechseln. Vereinsbezogene Platzhalter sind dort unproblematisch.
 

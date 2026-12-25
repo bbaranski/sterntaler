@@ -141,7 +141,7 @@ public class MitgliedService {
      * dort verwendeten Reihenfolge. */
     private LinkedHashMap<String, String> feldwerte(Mitglied mitglied) {
         LinkedHashMap<String, String> werte = new LinkedHashMap<>();
-        werte.put("Anrede", anredeText(mitglied.getAnrede()));
+        werte.put("Anrede", Anrede.text(mitglied.getAnrede()));
         werte.put("Vorname", wert(mitglied.getVorname()));
         werte.put("Nachname", wert(mitglied.getNachname()));
         werte.put("Straße", wert(mitglied.getStrasse()));
@@ -161,17 +161,6 @@ public class MitgliedService {
         werte.put("Sammellastschrift", wert(mitglied.getSammellastschrift()));
         werte.put("Notiz", wert(mitglied.getNotiz()));
         return werte;
-    }
-
-    private static String anredeText(Anrede anrede) {
-        if (anrede == null) {
-            return "";
-        }
-        return switch (anrede) {
-            case HERR -> "Herr";
-            case FRAU -> "Frau";
-            case FAMILIE -> "Familie";
-        };
     }
 
     private static String wert(String text) {

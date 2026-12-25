@@ -6,6 +6,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.output.MigrateResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,14 +22,27 @@ public final class Database {
     }
 
     /** Fuehrt beim ersten Aufruf ausstehende Flyway-Migrationen aus. Danebenliegende
-     * Aufrufe sind gefahrlos, Flyway erkennt bereits angewendete Migrationen. */
-    public void migrate() {
+     * Aufrufe sind gefahrlos, Flyway erkennt bereits angewendete Migrationen.
+     *
+     * @return true, wenn die Datenbank mit diesem Aufruf erst entstanden ist - Flyway fand dann
+     *         keine Ausgangsversion vor. Das ist das einzige verlaessliche Erststart-Signal, das
+     *         die Anwendung hat: Der Ordner neben der Datenbankdatei wird bei jedem Start
+     *         angelegt, und eine leere Tabelle sagt nur, dass gerade nichts drinsteht - nicht,
+     *         dass noch nie etwas drin war. Benutzt wird es, um die mitgelieferten
+     *         Serienbriefvorlagen genau einmal auszuliefern (siehe AppContext.create).
+     */
+    public boolean migrate() {
         LOG.info("Fuehre Datenbank-Migrationen aus: {}", jdbcUrl);
         Flyway flyway = Flyway.configure()
                 .dataSource(jdbcUrl, null, null)
                 .locations("classpath:db/migration")
                 .load();
-        flyway.migrate();
+        MigrateResult ergebnis = flyway.migrate();
+        boolean frischAngelegt = ergebnis.initialSchemaVersion == null;
+        if (frischAngelegt) {
+            LOG.info("Datenbank neu angelegt ({} Migrationen)", ergebnis.migrationsExecuted);
+        }
+        return frischAngelegt;
     }
 
     public Connection connection() throws SQLException {
