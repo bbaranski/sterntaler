@@ -1,7 +1,11 @@
 package de.foerderverein.kasse.domain;
 
 /** Stammdaten des Vereins selbst (nicht zu verwechseln mit Konto, das ein einzelnes Bankkonto fuer
- * Buchungen/HBCI abbildet) - genau ein Datensatz, fuer den Briefkopf der erzeugten Berichte. */
+ * Buchungen/HBCI abbildet) - genau ein Datensatz, fuer den Briefkopf der erzeugten Berichte.
+ *
+ * <p>Die vier Steuerangaben am Ende braucht allein die Zuwendungsbestaetigung (siehe
+ * SpendenbescheinigungService): Sie stehen so im amtlichen Vordruck und aendern sich nur mit
+ * einem neuen Freistellungsbescheid. Ohne sie laesst sich keine Bescheinigung ausstellen. */
 public class Verein {
 
     private Long id;
@@ -15,6 +19,11 @@ public class Verein {
     private String iban;
     private String bic;
     private String bankname;
+    private String finanzamt;
+    private String steuernummer;
+    /** Datum des Freistellungsbescheids als Text in deutscher Schreibweise, siehe Datumstext. */
+    private String freistellungDatum;
+    private String beguenstigteZwecke;
 
     public Long getId() {
         return id;
@@ -102,6 +111,48 @@ public class Verein {
 
     public void setBankname(String bankname) {
         this.bankname = bankname;
+    }
+
+    public String getFinanzamt() {
+        return finanzamt;
+    }
+
+    public void setFinanzamt(String finanzamt) {
+        this.finanzamt = finanzamt;
+    }
+
+    public String getSteuernummer() {
+        return steuernummer;
+    }
+
+    public void setSteuernummer(String steuernummer) {
+        this.steuernummer = steuernummer;
+    }
+
+    public String getFreistellungDatum() {
+        return freistellungDatum;
+    }
+
+    public void setFreistellungDatum(String freistellungDatum) {
+        this.freistellungDatum = freistellungDatum;
+    }
+
+    public String getBeguenstigteZwecke() {
+        return beguenstigteZwecke;
+    }
+
+    public void setBeguenstigteZwecke(String beguenstigteZwecke) {
+        this.beguenstigteZwecke = beguenstigteZwecke;
+    }
+
+    /** Sind alle Angaben da, die der Vordruck der Zuwendungsbestaetigung verlangt? */
+    public boolean hatSteuerangaben() {
+        return gefuellt(finanzamt) && gefuellt(steuernummer) && gefuellt(freistellungDatum)
+                && gefuellt(beguenstigteZwecke);
+    }
+
+    private static boolean gefuellt(String wert) {
+        return wert != null && !wert.isBlank();
     }
 
     @Override

@@ -1,11 +1,13 @@
 package de.foerderverein.kasse.ui;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import de.foerderverein.kasse.app.AppContext;
+import de.foerderverein.kasse.domain.Datumstext;
 import de.foerderverein.kasse.domain.Verein;
 
 /** Verwaltung der Vereins-Stammdaten - anders als Kategorie/Aktivitaet/Konto ein reines Formular
@@ -24,6 +26,10 @@ public class VereinDialogController {
     @FXML private TextField ibanField;
     @FXML private TextField bicField;
     @FXML private TextField banknameField;
+    @FXML private TextField finanzamtField;
+    @FXML private TextField steuernummerField;
+    @FXML private DatePicker freistellungPicker;
+    @FXML private TextField beguenstigteZweckeField;
     @FXML private Label fehlerLabel;
 
     private Verein verein;
@@ -34,6 +40,7 @@ public class VereinDialogController {
 
     @FXML
     private void initialize() {
+        DatumsFeld.konfiguriere(freistellungPicker);
         ctx.vereinService.find().ifPresent(this::zeigeInFormular);
     }
 
@@ -49,6 +56,10 @@ public class VereinDialogController {
         ibanField.setText(bestehend.getIban());
         bicField.setText(bestehend.getBic());
         banknameField.setText(bestehend.getBankname());
+        finanzamtField.setText(bestehend.getFinanzamt());
+        steuernummerField.setText(bestehend.getSteuernummer());
+        freistellungPicker.setValue(Datumstext.parse(bestehend.getFreistellungDatum()));
+        beguenstigteZweckeField.setText(bestehend.getBeguenstigteZwecke());
     }
 
     @FXML
@@ -66,6 +77,12 @@ public class VereinDialogController {
             ziel.setIban(leerZuNull(ibanField.getText()));
             ziel.setBic(leerZuNull(bicField.getText()));
             ziel.setBankname(leerZuNull(banknameField.getText()));
+            ziel.setFinanzamt(leerZuNull(finanzamtField.getText()));
+            ziel.setSteuernummer(leerZuNull(steuernummerField.getText()));
+            // Als Text gespeichert wie die uebrigen Datumsangaben der Mitglieder- und
+            // Vereinsstammdaten, siehe Datumstext.
+            ziel.setFreistellungDatum(leerZuNull(Datumstext.text(freistellungPicker.getValue())));
+            ziel.setBeguenstigteZwecke(leerZuNull(beguenstigteZweckeField.getText()));
             verein = ctx.vereinService.save(ziel);
         } catch (Exception e) {
             fehlerLabel.setText(e.getMessage());

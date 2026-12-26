@@ -10,14 +10,15 @@ Stand: Oktober 2026
 4. [Die Buchungsansicht](#die-buchungsansicht)
 5. [Buchungen erfassen, ändern und stornieren](#buchungen-erfassen-ändern-und-stornieren)
 6. [Belege zu Buchungen](#belege-zu-buchungen)
-7. [Kontoumsätze von der Bank abrufen](#kontoumsätze-von-der-bank-abrufen)
-8. [Mitglieder verwalten](#mitglieder-verwalten)
-9. [Serienbriefe an Mitglieder](#serienbriefe-an-mitglieder)
-10. [Die Berichte](#die-berichte)
-11. [Jahresabschluss und Kassenprüfung](#jahresabschluss-und-kassenprüfung)
-12. [Datensicherung](#datensicherung)
-13. [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
-14. [Lizenz und Gewährleistung](#lizenz-und-gewährleistung)
+7. [Spendenbescheinigungen](#spendenbescheinigungen)
+8. [Kontoumsätze von der Bank abrufen](#kontoumsätze-von-der-bank-abrufen)
+9. [Mitglieder verwalten](#mitglieder-verwalten)
+10. [Serienbriefe an Mitglieder](#serienbriefe-an-mitglieder)
+11. [Die Berichte](#die-berichte)
+12. [Jahresabschluss und Kassenprüfung](#jahresabschluss-und-kassenprüfung)
+13. [Datensicherung](#datensicherung)
+14. [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
+15. [Lizenz und Gewährleistung](#lizenz-und-gewährleistung)
 
 ## Worum es geht
 
@@ -93,7 +94,7 @@ Voreingestellt ist `kasse.db` im versteckten Ordner `.foerderverein-kasse` in Ih
 
 Eine frische Kasse braucht vier Dinge, bevor Sie sinnvoll buchen können. Alle finden Sie im Menü **Einstellungen**, und in dieser Reihenfolge gehen Sie am besten vor.
 
-**1. Vereinsdaten** — Name, Anschrift, Kontakt und Bankverbindung des Vereins. Diese Angaben stehen später als Briefkopf über jedem Bericht. Ohne sie funktionieren die Berichte zwar, haben aber keinen Kopf.
+**1. Vereinsdaten** — Name, Anschrift, Kontakt und Bankverbindung des Vereins. Diese Angaben stehen später als Briefkopf über jedem Bericht. Ohne sie funktionieren die Berichte zwar, haben aber keinen Kopf. Darunter stehen vier Angaben **für Spendenbescheinigungen** — Finanzamt, Steuernummer, Datum des Freistellungsbescheids und die begünstigten Zwecke. Sie brauchen sie erst, wenn Sie eine Zuwendungsbestätigung ausstellen wollen; bis dahin dürfen sie leer bleiben.
 
 **2. Konto-Einstellungen** — das Vereinskonto mit Bezeichnung, IBAN, BIC und Bankname. Die Bezeichnung ist der Name, unter dem das Konto Ihnen im Programm begegnet, zum Beispiel „Vereinskonto". Hier liegen auch die Zugangsdaten für den Umsatzabruf per Online-Banking; dazu mehr im Abschnitt „Kontoumsätze von der Bank abrufen".
 
@@ -187,6 +188,31 @@ Erlaubt sind **PDF und JPG**. Andere Dateitypen weist das Programm ab.
 Die Datei wird in den Belege-Ordner neben der Datenbankdatei kopiert; das Original an seinem ursprünglichen Ort bleibt unangetastet und wird nicht mehr gebraucht. **Öffnen** zeigt den Beleg im Standardprogramm Ihres Rechners. **Entfernen** löscht Datei und Verweis — anders als eine Buchung lässt sich ein Beleg wirklich löschen.
 
 Ändern Sie später die Rechnungsnummer und ersetzen den Beleg, räumt das Programm die alte Datei mit weg, damit im Ordner nichts Verwaistes liegen bleibt.
+
+## Spendenbescheinigungen
+
+Für eine Einzahlung stellt das Programm eine **Zuwendungsbestätigung** nach dem amtlichen Vordruck aus — die Bescheinigung, mit der eine Spende oder ein Mitgliedsbeitrag in der Steuererklärung geltend gemacht wird.
+
+**So geht es:** In der Buchungsansicht die Einzahlung markieren und auf **Spendenbescheinigung…**. Der Knopf ist nur aktiv, wenn genau eine Buchung markiert ist, ihr Betrag positiv und sie nicht storniert ist — für Ausgaben und stornierte Zahlungen gibt es nichts zu bescheinigen.
+
+Es öffnet sich ein Dialog mit allem, was auf dem Vordruck steht. Vorbelegt ist so viel wie möglich:
+
+| Angabe | Woher sie kommt |
+| --- | --- |
+| Name und Anschrift | Das Programm sucht das Mitglied, von dem die Zahlung stammt — erst über die IBAN des Gegenkontos, sonst über den Namen. Wird keines gefunden, etwa bei einer Spende von außerhalb, steht der Name aus dem Kontoauszug da und die Anschrift tippen Sie ein. |
+| Betrag | aus der Buchung, zusätzlich in Buchstaben ausgeschrieben |
+| Tag der Zuwendung | das Buchungsdatum, änderbar |
+| Begünstigter Zweck | aus den Vereinsdaten, für diese eine Bescheinigung änderbar |
+| Verzicht auf Erstattung von Aufwendungen | anzukreuzen, wenn es sich um eine Aufwandsspende handelt |
+| Kein Mitgliedsbeitrag nach § 10b Abs. 1 EStG | nur anzukreuzen, wenn Mitgliedsbeiträge bei Ihrem Verein steuerlich **nicht** abziehbar sind |
+
+Danach wählen Sie wie bei den Berichten einen Speicherort, und das fertige PDF öffnet sich.
+
+**Fehlen die Steuerangaben des Vereins**, sagt das Programm das und erstellt nichts. Ergänzen Sie sie unter **Einstellungen → Vereinsdaten…**.
+
+**Jede Ausstellung wird festgehalten.** Stellen Sie für dieselbe Buchung ein zweites Mal eine Bescheinigung aus, warnt der Dialog mit dem Datum der ersten. Verboten ist es nicht — eine verlorene Bescheinigung muss sich ersetzen lassen —, aber abgesetzt werden darf eine Zuwendung nur einmal. Bewahren Sie von jeder Bescheinigung ein Doppel auf; das Programm speichert nur den Vermerk, nicht das PDF.
+
+**Keine steuerliche Prüfung:** Das Programm füllt den Vordruck mit Ihren Angaben. Ob Ihr Verein die Voraussetzungen erfüllt, ob der Freistellungsbescheid noch gilt und ob Mitgliedsbeiträge bei Ihnen abziehbar sind, prüft es nicht — das bleibt Sache des Vorstands.
 
 ## Kontoumsätze von der Bank abrufen
 
@@ -356,6 +382,8 @@ Die Excel-Dateien und die PDF-Berichte sind der Grund, warum diese Sicherung meh
 | Ein Umsatz fehlt nach dem Abruf | Er war schon da, oder sein Jahr ist abgeschlossen | Spalte **Bereits importiert?** im Abrufdialog ansehen |
 | Mitgliederimport bricht komplett ab | Mindestens eine Zeile ist fehlerhaft | Das Programm listet alle Fehler auf; Datei korrigieren und erneut importieren — es wurde nichts übernommen |
 | Ein Bericht hat keinen Briefkopf | Vereinsdaten fehlen | **Einstellungen → Vereinsdaten…** ausfüllen |
+| **Spendenbescheinigung…** bleibt grau | Die Buchung ist eine Ausgabe oder storniert | Genau eine nicht stornierte Einzahlung markieren |
+| Das Programm verlangt Steuerangaben | Finanzamt, Steuernummer, Bescheiddatum oder Zwecke fehlen | **Einstellungen → Vereinsdaten…**, unterer Abschnitt |
 | Beträge in der EÜR stehen im falschen Bereich | Der Bereich der Kategorie stimmt nicht | **Einstellungen → Kategorien…** korrigieren, Bericht neu erzeugen |
 | Eine Buchung soll weg | Löschen ist nicht vorgesehen | **Stornieren** — sie bleibt sichtbar, zählt aber nirgends mehr mit |
 | Falsche Kasse geöffnet | Die Datenbank lässt sich im Betrieb nicht wechseln | Programm beenden, neu starten, im Startfenster **Öffnen…** |

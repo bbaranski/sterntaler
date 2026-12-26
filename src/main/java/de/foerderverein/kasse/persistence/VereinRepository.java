@@ -36,8 +36,9 @@ public class VereinRepository {
 
     private Verein insert(Verein verein) {
         String sql = """
-                INSERT INTO verein (name, strasse, plz, ort, telefon, email, homepage, iban, bic, bankname)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO verein (name, strasse, plz, ort, telefon, email, homepage, iban, bic, bankname,
+                                    finanzamt, steuernummer, freistellung_datum, beguenstigte_zwecke)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (Connection c = database.connection();
              PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -56,13 +57,14 @@ public class VereinRepository {
     private Verein update(Verein verein) {
         String sql = """
                 UPDATE verein SET name = ?, strasse = ?, plz = ?, ort = ?, telefon = ?, email = ?,
-                       homepage = ?, iban = ?, bic = ?, bankname = ?
+                       homepage = ?, iban = ?, bic = ?, bankname = ?, finanzamt = ?, steuernummer = ?,
+                       freistellung_datum = ?, beguenstigte_zwecke = ?
                 WHERE id = ?
                 """;
         try (Connection c = database.connection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             bind(ps, verein);
-            ps.setLong(11, verein.getId());
+            ps.setLong(15, verein.getId());
             ps.executeUpdate();
             return verein;
         } catch (SQLException e) {
@@ -81,6 +83,10 @@ public class VereinRepository {
         ps.setString(8, verein.getIban());
         ps.setString(9, verein.getBic());
         ps.setString(10, verein.getBankname());
+        ps.setString(11, verein.getFinanzamt());
+        ps.setString(12, verein.getSteuernummer());
+        ps.setString(13, verein.getFreistellungDatum());
+        ps.setString(14, verein.getBeguenstigteZwecke());
     }
 
     private Verein map(ResultSet rs) throws SQLException {
@@ -96,6 +102,10 @@ public class VereinRepository {
         verein.setIban(rs.getString("iban"));
         verein.setBic(rs.getString("bic"));
         verein.setBankname(rs.getString("bankname"));
+        verein.setFinanzamt(rs.getString("finanzamt"));
+        verein.setSteuernummer(rs.getString("steuernummer"));
+        verein.setFreistellungDatum(rs.getString("freistellung_datum"));
+        verein.setBeguenstigteZwecke(rs.getString("beguenstigte_zwecke"));
         return verein;
     }
 }

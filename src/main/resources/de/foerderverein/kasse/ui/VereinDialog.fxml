@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
@@ -44,6 +45,27 @@
 
             <Label text="Name der Bank" GridPane.rowIndex="9" GridPane.columnIndex="0" />
             <TextField fx:id="banknameField" GridPane.rowIndex="9" GridPane.columnIndex="1" />
+
+            <!-- Angaben allein fuer die Zuwendungsbestaetigung; ohne sie bleibt der Knopf
+                 "Spendenbescheinigung…" in der Buchungsuebersicht wirkungslos. -->
+            <Label text="Für Spendenbescheinigungen" styleClass="abschnitt-label"
+                   GridPane.rowIndex="10" GridPane.columnIndex="0" GridPane.columnSpan="2" />
+
+            <Label text="Finanzamt" GridPane.rowIndex="11" GridPane.columnIndex="0" />
+            <TextField fx:id="finanzamtField" promptText="z. B. Moers"
+                       GridPane.rowIndex="11" GridPane.columnIndex="1" />
+
+            <Label text="Steuernummer" GridPane.rowIndex="12" GridPane.columnIndex="0" />
+            <TextField fx:id="steuernummerField" promptText="z. B. 119/5775/1234"
+                       GridPane.rowIndex="12" GridPane.columnIndex="1" />
+
+            <Label text="Freistellungsbescheid vom" GridPane.rowIndex="13" GridPane.columnIndex="0" />
+            <DatePicker fx:id="freistellungPicker" maxWidth="Infinity"
+                        GridPane.rowIndex="13" GridPane.columnIndex="1" />
+
+            <Label text="Begünstigte Zwecke" GridPane.rowIndex="14" GridPane.columnIndex="0" />
+            <TextField fx:id="beguenstigteZweckeField" promptText="z. B. der Erziehung und Bildung"
+                       GridPane.rowIndex="14" GridPane.columnIndex="1" />
 
             <columnConstraints>
                 <javafx.scene.layout.ColumnConstraints minWidth="120" />

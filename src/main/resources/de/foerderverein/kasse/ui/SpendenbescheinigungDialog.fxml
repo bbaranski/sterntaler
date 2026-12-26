@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="de.foerderverein.kasse.ui.SpendenbescheinigungDialogController">
+    <center>
+        <GridPane hgap="8" vgap="8">
+            <padding>
+                <Insets top="16" right="16" bottom="16" left="16" />
+            </padding>
+
+            <Label fx:id="buchungLabel" styleClass="abschnitt-label" wrapText="true"
+                   GridPane.rowIndex="0" GridPane.columnIndex="0" GridPane.columnSpan="2" />
+
+            <Label text="Name des Zuwendenden" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+            <TextField fx:id="nameField" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+
+            <Label text="Straße" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+            <TextField fx:id="strasseField" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+
+            <Label text="PLZ und Ort" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+            <TextField fx:id="plzOrtField" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+
+            <Label text="Tag der Zuwendung" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+            <DatePicker fx:id="tagPicker" maxWidth="Infinity"
+                        GridPane.rowIndex="4" GridPane.columnIndex="1" />
+
+            <Label text="Begünstigter Zweck" GridPane.rowIndex="5" GridPane.columnIndex="0" />
+            <TextField fx:id="zweckField" GridPane.rowIndex="5" GridPane.columnIndex="1" />
+
+            <CheckBox fx:id="aufwandsverzichtBox" text="Verzicht auf Erstattung von Aufwendungen (Aufwandsspende)"
+                      GridPane.rowIndex="6" GridPane.columnIndex="1" />
+
+            <CheckBox fx:id="keinMitgliedsbeitragBox" wrapText="true"
+                      text="Es handelt sich nicht um einen Mitgliedsbeitrag, dessen Abzug nach § 10b Abs. 1 EStG ausgeschlossen ist"
+                      GridPane.rowIndex="7" GridPane.columnIndex="1" />
+
+            <Label fx:id="hinweisLabel" styleClass="warnung-label" wrapText="true"
+                   GridPane.rowIndex="8" GridPane.columnIndex="0" GridPane.columnSpan="2" />
+            <Label fx:id="fehlerLabel" styleClass="fehler-label" wrapText="true"
+                   GridPane.rowIndex="9" GridPane.columnIndex="0" GridPane.columnSpan="2" />
+
+            <columnConstraints>
+                <javafx.scene.layout.ColumnConstraints minWidth="160" />
+                <javafx.scene.layout.ColumnConstraints minWidth="380" hgrow="ALWAYS" />
+            </columnConstraints>
+        </GridPane>
+    </center>
+    <bottom>
+        <HBox spacing="8" alignment="CENTER_RIGHT">
+            <padding>
+                <Insets top="0" right="16" bottom="16" left="16" />
+            </padding>
+            <Button text="Abbrechen" onAction="#onAbbrechen" cancelButton="true" />
+            <Button text="Bescheinigung erstellen…" onAction="#onErstellen" defaultButton="true" />
+        </HBox>
+    </bottom>
+</BorderPane>

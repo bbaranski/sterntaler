@@ -54,6 +54,8 @@ import de.foerderverein.kasse.domain.Buchung;
 import de.foerderverein.kasse.domain.Geschaeftsjahr;
 import de.foerderverein.kasse.domain.Kategorie;
 import de.foerderverein.kasse.domain.Konto;
+import de.foerderverein.kasse.domain.Verein;
+import de.foerderverein.kasse.service.SpendenbescheinigungService;
 
 /** Ansicht "Buchungen" (Kontoverwaltung) - die Hauptansicht der Anwendung. Wird als Tab in
  * MainView.fxml eingebettet; Kategorien-/Konto-/Geschaeftsjahr-Verwaltung sowie Berichte und
@@ -109,6 +111,7 @@ public class BuchungenViewController {
     @FXML private Button bearbeitenButton;
     @FXML private Button stornierenButton;
     @FXML private Button verlaufButton;
+    @FXML private Button spendenbescheinigungButton;
     @FXML private Label statusLabel;
     @FXML private TextField suchFeld;
     @FXML private Button suchZurueckButton;
@@ -299,8 +302,12 @@ public class BuchungenViewController {
         // Bearbeiten/Stornieren bleiben absichtlich dauerhaft deaktiviert (siehe FXML) - Buchungen
         // sollen nicht mehr manuell erstellt oder geaendert werden koennen, die Funktionalitaet
         // selbst (onBearbeiten/onStornieren/BuchungService) bleibt aber unangetastet bestehen.
-        buchungenTable.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) ->
-                verlaufButton.setDisable(sel == null));
+        buchungenTable.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) -> {
+            verlaufButton.setDisable(sel == null);
+            // Bescheinigt wird nur, was tatsaechlich eingegangen ist: eine Einzahlung, die nicht
+            // storniert wurde. Eine Ausgabe oder eine stornierte Zahlung gibt es steuerlich nicht.
+            spendenbescheinigungButton.setDisable(sel == null || sel.getBetragCent() <= 0 || sel.isStorniert());
+        });
 
         new TabellenSuche<>(buchungenTable, suchFeld, suchWeiterButton, suchZurueckButton, suchTrefferLabel,
                 this::suchfelderFuer);
@@ -718,6 +725,84 @@ public class BuchungenViewController {
     private void onSpalten() {
         Window owner = buchungenTable.getScene().getWindow();
         SpaltenKonfiguration.zeigeDialog(buchungenTable, "buchungen", owner);
+    }
+
+    /** Zuwendungsbestaetigung zur ausgewaehlten Einzahlung: Angaben im Dialog pruefen,
+     * Speicherort waehlen, PDF schreiben und oeffnen - derselbe Ablauf wie bei den Berichten im
+     * Hauptmenue. Die Ausstellung vermerkt der Dienst selbst. */
+    @FXML
+    private void onSpendenbescheinigung() {
+        Buchung ausgewaehlt = buchungenTable.getSelectionModel().getSelectedItem();
+        if (ausgewaehlt == null) {
+            return;
+        }
+        if (ctx.vereinService.find().filter(Verein::hatSteuerangaben).isEmpty()) {
+            Alert hinweis = new Alert(Alert.AlertType.INFORMATION,
+                    "Für eine Zuwendungsbestätigung fehlen noch Angaben des Vereins: Finanzamt, "
+                            + "Steuernummer, Datum des Freistellungsbescheids und die begünstigten Zwecke. "
+                            + "Sie stehen unter \"Einstellungen → Vereinsdaten…\".");
+            hinweis.setHeaderText("Steuerangaben fehlen");
+            hinweis.showAndWait();
+            return;
+        }
+
+        SpendenbescheinigungService.Angaben angaben = frageAngabenAb(ausgewaehlt);
+        if (angaben == null) {
+            return;
+        }
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Spendenbescheinigung speichern");
+        fileChooser.setInitialFileName("Spendenbescheinigung-" + dateinamensicher(angaben.name()) + "-"
+                + angaben.tagDerZuwendung() + ".pdf");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF-Datei", "*.pdf"));
+        File datei = fileChooser.showSaveDialog(buchungenTable.getScene().getWindow());
+        if (datei == null) {
+            return;
+        }
+
+        try {
+            ctx.spendenbescheinigungService.erstelle(datei.toPath(), angaben);
+            oeffneDatei(datei);
+        } catch (IOException | RuntimeException e) {
+            zeigeFehler("Spendenbescheinigung konnte nicht erstellt werden", e);
+        }
+    }
+
+    private SpendenbescheinigungService.Angaben frageAngabenAb(Buchung buchung) {
+        try {
+            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/SpendenbescheinigungDialog.fxml");
+            Parent root = loader.load();
+            SpendenbescheinigungDialogController controller = loader.getController();
+            controller.setDaten(buchung);
+
+            Stage stage = new Stage();
+            stage.initModality(Modality.WINDOW_MODAL);
+            stage.initOwner(buchungenTable.getScene().getWindow());
+            stage.setTitle("Spendenbescheinigung");
+            stage.setScene(Views.scene(root));
+            stage.showAndWait();
+            return controller.getAngaben().orElse(null);
+        } catch (Exception e) {
+            zeigeFehler("Dialog für die Spendenbescheinigung konnte nicht geoeffnet werden", e);
+            return null;
+        }
+    }
+
+    /** Der Name des Zuwendenden ist freier Text und taugt so nicht als Dateiname. */
+    private String dateinamensicher(String name) {
+        return name.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+    }
+
+    private void oeffneDatei(File datei) {
+        try {
+            if (Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().open(datei);
+            }
+        } catch (IOException e) {
+            // Bewusst geschluckt wie beim Oeffnen eines Belegs: Die Datei ist geschrieben, nur
+            // das Anzeigen hat nicht geklappt.
+        }
     }
 
     private BuchungDialogController openBuchungDialog(Buchung buchung) {

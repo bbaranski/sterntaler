@@ -19,6 +19,7 @@ import de.foerderverein.kasse.persistence.GeschaeftsjahrRepository;
 import de.foerderverein.kasse.persistence.KategorieRepository;
 import de.foerderverein.kasse.persistence.KontoRepository;
 import de.foerderverein.kasse.persistence.MitgliedRepository;
+import de.foerderverein.kasse.persistence.SpendenbescheinigungRepository;
 import de.foerderverein.kasse.persistence.VereinRepository;
 import de.foerderverein.kasse.service.AktivitaetService;
 import de.foerderverein.kasse.service.BelegService;
@@ -32,6 +33,7 @@ import de.foerderverein.kasse.service.KontoService;
 import de.foerderverein.kasse.service.MitgliedService;
 import de.foerderverein.kasse.service.SerienbriefService;
 import de.foerderverein.kasse.service.SicherheitskopieService;
+import de.foerderverein.kasse.service.SpendenbescheinigungService;
 import de.foerderverein.kasse.service.VereinService;
 
 /** Bewusst kein DI-Framework (Guice/Spring) - bei dieser Groesse reicht eine simple, manuell
@@ -55,6 +57,7 @@ public final class AppContext {
     public final HbciImportService hbciImportService;
     public final CredentialStore credentialStore;
     public final VereinService vereinService;
+    public final SpendenbescheinigungService spendenbescheinigungService;
 
     private AppContext(KontoService kontoService, KategorieService kategorieService, BuchungService buchungService,
                         MitgliedService mitgliedService, AktivitaetService aktivitaetService, BelegService belegService,
@@ -62,7 +65,8 @@ public final class AppContext {
                         KontobewegungenExportService kontobewegungenExportService,
                         SicherheitskopieService sicherheitskopieService, BriefvorlageService briefvorlageService,
                         SerienbriefService serienbriefService, HbciImportService hbciImportService,
-                        CredentialStore credentialStore, VereinService vereinService) {
+                        CredentialStore credentialStore, VereinService vereinService,
+                        SpendenbescheinigungService spendenbescheinigungService) {
         this.kontoService = kontoService;
         this.kategorieService = kategorieService;
         this.buchungService = buchungService;
@@ -78,6 +82,7 @@ public final class AppContext {
         this.hbciImportService = hbciImportService;
         this.credentialStore = credentialStore;
         this.vereinService = vereinService;
+        this.spendenbescheinigungService = spendenbescheinigungService;
     }
 
     public static AppContext create(Path databaseFile) {
@@ -138,6 +143,8 @@ public final class AppContext {
                 new SerienbriefService(vorlagenVerzeichnis, vereinRepository),
                 new HbciImportService(buchungRepository, credentialStore),
                 credentialStore,
-                new VereinService(vereinRepository));
+                new VereinService(vereinRepository),
+                new SpendenbescheinigungService(vereinRepository,
+                        new SpendenbescheinigungRepository(database)));
     }
 }

@@ -59,3 +59,10 @@
 .table-row-cell:selected .table-cell:rechnungsnummer-fehlt {
     -fx-text-fill: -fx-text-inner-color;
 }
+
+/* Zwischenueberschrift in einem Formular, derzeit in den Vereinsdaten vor den Angaben, die
+   allein die Zuwendungsbestaetigung braucht. */
+.abschnitt-label {
+    -fx-font-weight: bold;
+    -fx-padding: 8 0 0 0;
+}

@@ -24,6 +24,9 @@
             <Separator orientation="VERTICAL" />
             <Button text="HBCI-Abruf…" onAction="#onHbciAbruf" />
             <Separator orientation="VERTICAL" />
+            <Button fx:id="spendenbescheinigungButton" text="Spendenbescheinigung…"
+                    onAction="#onSpendenbescheinigung" disable="true" />
+            <Separator orientation="VERTICAL" />
             <Button text="Spalten…" onAction="#onSpalten" />
             <Separator orientation="VERTICAL" />
             <TextField fx:id="suchFeld" promptText="Suchen…" prefWidth="220" />
