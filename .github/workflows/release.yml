@@ -6,6 +6,10 @@
 # zu veroeffentlichen heisst also: Fassung in der pom.xml hochzaehlen, Release-Notizen unter
 # docs/release-notes/v<fassung>.md schreiben, pushen. Tags von Hand braucht es nicht.
 #
+# Ans Release kommt ausserdem scripts/Sterntaler-starten.command. Das Skript wird nicht
+# gebaut, es liegt im Repository - Mac-Anwender brauchen es, weil macOS den Doppelklick auf
+# das unbeglaubigte Jar abweist.
+#
 # Das Uber-Jar enthaelt die JavaFX-Natives des Baurechners - die sind plattformgebunden.
 # Deshalb laeuft der Bau je Zielsystem auf einem eigenen Laeufer; das ist der Grund fuer die
 # Matrix. Ausgeliefert wird je Plattform ein Jar, das ein installiertes Java 21 voraussetzt.
@@ -142,8 +146,11 @@ jobs:
             echo "::warning::$notizen fehlt - Beschreibung wird aus den Commits erzeugt."
             beschreibung=(--generate-notes)
           fi
+          # Das Startskript fuer macOS wird nicht gebaut, es liegt im Repository - deshalb
+          # kommt es aus dem Checkout und nicht aus den Artefakten.
           gh release create "v${FASSUNG}" \
             --target "${GITHUB_SHA}" \
             --title "Sterntaler ${FASSUNG}" \
             "${beschreibung[@]}" \
-            $(find dateien -type f)
+            $(find dateien -type f) \
+            scripts/Sterntaler-starten.command

@@ -50,18 +50,52 @@ richtige ist:
 
 | Ihr System | Datei |
 | --- | --- |
-| Mac ab M1 (2020 und neuer) | `Sterntaler-macOS-AppleSilicon.jar` |
+| Mac ab M1 (2020 und neuer) | `Sterntaler-macOS-AppleSilicon.jar` **und** `Sterntaler-starten.command` |
 | Windows | `Sterntaler-Windows.jar` |
 
 Dazu muss [Java 21](https://adoptium.net) auf Ihrem Rechner installiert sein; alles andere
 bringt die Datei mit. Für Macs mit Intel-Prozessor gibt es keine fertige Datei zum
 Herunterladen.
 
-**Beim ersten Start** meldet macOS einen unbekannten Entwickler, weil die Datei nicht
-signiert ist: mit der rechten Maustaste darauf klicken, *Öffnen* wählen und einmal bestätigen.
-Danach genügt der Doppelklick. Tut sich auf den Doppelklick gar nichts, ist die Dateiendung
-`.jar` auf Ihrem Rechner nicht mit Java verknüpft — dann starten Sie das Programm im Terminal
-beziehungsweise in der Eingabeaufforderung mit `java -jar` und dem Namen Ihrer Datei, etwa
+**Auf dem Mac** weist macOS den Doppelklick auf die Programmdatei ab: „Apple konnte nicht
+überprüfen, ob ‚Sterntaler-macOS-AppleSilicon.jar' frei von Schadsoftware ist." Das ist kein Befund gegen die
+Datei, sondern die Folge davon, dass sie nicht von Apple beglaubigt ist — dafür bräuchte der
+Verein eine kostenpflichtige Entwicklerkennung. Deshalb liegt im Download-Bereich neben der
+Programmdatei das Startskript `Sterntaler-starten.command`. Es nimmt Ihnen diese Hürde ab.
+
+1. Beide Dateien herunterladen und **in denselben Ordner** legen (der Ordner `Downloads` tut
+   es).
+2. Das Terminal öffnen (*Programme → Dienstprogramme → Terminal*), dort `bash ` eintippen —
+   mit Leerzeichen am Ende —, dann die Datei `Sterntaler-starten.command` aus dem Finder ins
+   Terminalfenster ziehen und die Eingabetaste drücken. In der Zeile steht dann etwa:
+
+   ```
+   bash ~/Downloads/Sterntaler-starten.command
+   ```
+
+3. Das Programm startet. **Ab jetzt genügt ein Doppelklick auf `Sterntaler-starten.command`** —
+   dieser eine Weg über das Terminal ist nur beim allerersten Mal nötig.
+
+Das Skript startet ausschließlich die Programmdatei, die **im selben Ordner** liegt wie es
+selbst — deshalb Schritt 1. Es nimmt ihr die Markierung „aus dem Internet geladen" ab, prüft,
+ob Java 21 installiert ist, und startet das Programm. Liegen nach einem Update zwei
+Programmdateien nebeneinander, nimmt es die neuere. Was es tut, können Sie in der Datei
+nachlesen; es ist reiner Text. Das Terminalfenster muss offen bleiben, solange Sie mit dem
+Programm arbeiten.
+
+**Ohne das Skript** geht es auch — dann entfernen Sie die Markierung selbst und doppelklicken
+danach die Programmdatei wie gewohnt:
+
+```
+xattr -d com.apple.quarantine ~/Downloads/Sterntaler-macOS-AppleSilicon.jar
+```
+
+Nach jedem Herunterladen einer neuen Fassung ist diese Zeile erneut nötig; das Skript erledigt
+das jedes Mal von selbst. (Der früher übliche Rechtsklick auf *Öffnen* hilft nicht mehr —
+Apple hat diesen Weg mit macOS 15 entfernt.)
+
+**Unter Windows** tut sich auf den Doppelklick womöglich gar nichts — dann ist die Dateiendung
+`.jar` nicht mit Java verknüpft. Starten Sie das Programm in der Eingabeaufforderung mit
 `java -jar Sterntaler-Windows.jar`.
 
 Beim Start fragt das Programm als Erstes, mit welcher Datenbankdatei es arbeiten soll. Erst danach öffnet sich das Hauptfenster.
@@ -373,6 +407,9 @@ Die Excel-Dateien und die PDF-Berichte sind der Grund, warum diese Sicherung meh
 
 | Situation | Woran es liegt | Was zu tun ist |
 | --- | --- | --- |
+| „Apple konnte nicht überprüfen, ob … frei von Schadsoftware ist." | Die Datei ist nicht von Apple beglaubigt | Das Programm über `Sterntaler-starten.command` starten — siehe [Programmstart](#programmstart-und-datenbankdatei) |
+| Doppelklick auf `Sterntaler-starten.command` bewirkt nichts oder wird ebenfalls abgewiesen | Das Skript selbst ist noch gesperrt | Einmalig im Terminal `bash ~/Downloads/Sterntaler-starten.command`; danach geht der Doppelklick |
+| „Neben diesem Skript liegt keine Datei namens Sterntaler\*.jar." | Programmdatei und Startskript liegen in verschiedenen Ordnern | Beide in denselben Ordner legen — das Skript startet nur die Programmdatei neben sich |
 | „Dieses Geschäftsjahr ist abgeschlossen und kann nicht mehr geändert werden." | Die Buchung liegt in einem abgeschlossenen Jahr | Jahr unter **Einstellungen → Geschäftsjahre…** wieder öffnen, korrigieren, erneut abschließen |
 | Beleg lässt sich nicht hochladen | Die Buchung hat noch keine Rechnungsnummer | Rechnungsnummer eintragen, dann erneut hochladen |
 | Hinweis, es sei noch kein Konto angelegt | Die Kasse ist frisch | **Einstellungen → Konto-Einstellungen…** |
