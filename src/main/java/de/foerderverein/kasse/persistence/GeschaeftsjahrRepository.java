@@ -31,7 +31,7 @@ public class GeschaeftsjahrRepository {
             }
             return result;
         } catch (SQLException e) {
-            throw new PersistenceException("Geschaeftsjahre konnten nicht geladen werden", e);
+            throw new PersistenceException("Geschäftsjahre konnten nicht geladen werden", e);
         }
     }
 
@@ -46,7 +46,7 @@ public class GeschaeftsjahrRepository {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw new PersistenceException("Pruefung auf gesperrtes Geschaeftsjahr fehlgeschlagen", e);
+            throw new PersistenceException("Prüfung auf gesperrtes Geschäftsjahr fehlgeschlagen", e);
         }
     }
 
@@ -70,7 +70,7 @@ public class GeschaeftsjahrRepository {
             }
             return geschaeftsjahr;
         } catch (SQLException e) {
-            throw new PersistenceException("Geschaeftsjahr konnte nicht angelegt werden", e);
+            throw new PersistenceException("Geschäftsjahr konnte nicht angelegt werden", e);
         }
     }
 
@@ -87,7 +87,7 @@ public class GeschaeftsjahrRepository {
             ps.executeUpdate();
             return geschaeftsjahr;
         } catch (SQLException e) {
-            throw new PersistenceException("Geschaeftsjahr konnte nicht aktualisiert werden", e);
+            throw new PersistenceException("Geschäftsjahr konnte nicht aktualisiert werden", e);
         }
     }
 

@@ -45,7 +45,7 @@ public class HbciImportService {
     public List<HbciImportVorschlag> holeUmsaetze(Konto konto, String pin, LocalDate von, LocalDate bis,
                                                     TanCallback tanCallback) {
         if (!konto.isHbciEingerichtet()) {
-            throw new HbciException("Fuer dieses Konto ist noch kein HBCI-Zugang eingerichtet.");
+            throw new HbciException("Für dieses Konto ist noch kein HBCI-Zugang eingerichtet.");
         }
 
         String passphrase = credentialStore.holeOderErzeugePassportPassphrase(konto.getId());
@@ -89,7 +89,7 @@ public class HbciImportService {
 
             GVRKUms result = (GVRKUms) job.getJobResult();
             if (!result.isOK()) {
-                throw new HbciException("Umsatzabruf lieferte einen Fehler zurueck.");
+                throw new HbciException("Umsatzabruf lieferte einen Fehler zurück.");
             }
 
             List<HbciImportVorschlag> vorschlaege = new ArrayList<>();
@@ -98,7 +98,7 @@ public class HbciImportService {
                 boolean vorhanden = buchungRepository.existsByHbciHash(konto.getId(), buchung.getHbciImportHash());
                 vorschlaege.add(new HbciImportVorschlag(buchung, vorhanden));
             }
-            LOG.info("HBCI-Import: {} Umsaetze abgerufen, davon {} vermutlich bereits vorhanden",
+            LOG.info("HBCI-Import: {} Umsätze abgerufen, davon {} vermutlich bereits vorhanden",
                     vorschlaege.size(), vorschlaege.stream().filter(HbciImportVorschlag::bereitsVorhanden).count());
             return vorschlaege;
         } finally {

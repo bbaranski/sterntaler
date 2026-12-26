@@ -245,7 +245,7 @@ public class MitgliedDialogController {
         try {
             return new BigDecimal(text.trim().replace(',', '.'));
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Jahresbeitrag ungueltig, z. B. 24,00");
+            throw new IllegalArgumentException("Jahresbeitrag ungültig, z. B. 24,00");
         }
     }
 }

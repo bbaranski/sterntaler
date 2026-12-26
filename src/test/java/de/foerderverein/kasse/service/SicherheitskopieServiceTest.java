@@ -38,6 +38,7 @@ class SicherheitskopieServiceTest {
 
     private SicherheitskopieService service;
     private Path belegeVerzeichnis;
+    private Path vorlagenVerzeichnis;
     private Path databaseFile;
     private Beleg beleg;
     private Database datenbank;
@@ -48,6 +49,8 @@ class SicherheitskopieServiceTest {
         Database database = new Database(databaseFile);
         database.migrate();
         belegeVerzeichnis = Files.createTempDirectory("kasse-test-belege");
+        vorlagenVerzeichnis = Files.createTempDirectory("kasse-test-vorlagen");
+        Files.write(vorlagenVerzeichnis.resolve("Einladung.docx"), new byte[] {4, 5, 6});
 
         datenbank = database;
         Konto konto = new KontoRepository(database).save(neuesKonto());
@@ -88,9 +91,10 @@ class SicherheitskopieServiceTest {
                 new GeschaeftsjahrService(new GeschaeftsjahrRepository(database)));
 
         service = new SicherheitskopieService(kontobewegungenExportService, berichtService,
+                new MitgliederlisteService(mitgliedService),
                 new KontoService(new KontoRepository(database)),
                 new GeschaeftsjahrService(new GeschaeftsjahrRepository(database)),
-                buchungRepository, belegeVerzeichnis, databaseFile);
+                buchungRepository, belegeVerzeichnis, vorlagenVerzeichnis, databaseFile);
     }
 
     @Test
@@ -113,6 +117,21 @@ class SicherheitskopieServiceTest {
         assertTrue(Files.exists(kopierterBeleg));
         assertArrayEquals(Files.readAllBytes(belegeVerzeichnis.resolve(beleg.getSpeicherpfad())),
                 Files.readAllBytes(kopierterBeleg));
+    }
+
+    /** Die Serienbriefvorlagen gehoeren zur Kasse wie die Belege: Das Handbuch sagt bei der
+     * Uebergabe eine vollstaendige Sicherheitskopie zu. Sie lagen bis Fassung 1.1.0 nicht in der
+     * Sicherung und waren nach einer Wiederherstellung verloren. */
+    @Test
+    void sicherheitskopieEnthaeltSerienbriefvorlagen() throws IOException {
+        Path zielOrdner = Files.createTempDirectory("kasse-sicherheitskopie-vorlagen");
+
+        Path erstellt = service.erstelleSicherheitskopie(zielOrdner);
+
+        Path kopierteVorlage = erstellt.resolve("Vorlagen").resolve("Einladung.docx");
+        assertTrue(Files.exists(kopierteVorlage), "Serienbriefvorlage fehlt in der Sicherheitskopie");
+        assertArrayEquals(Files.readAllBytes(vorlagenVerzeichnis.resolve("Einladung.docx")),
+                Files.readAllBytes(kopierteVorlage));
     }
 
     /** Jedes gepflegte Geschaeftsjahr und jedes Kalenderjahr mit Buchungen muss seine Berichte

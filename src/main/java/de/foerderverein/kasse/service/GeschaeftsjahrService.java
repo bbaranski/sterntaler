@@ -43,7 +43,7 @@ public class GeschaeftsjahrService {
     public void aktualisiere(Geschaeftsjahr geschaeftsjahr, String bezeichnung, LocalDate start, LocalDate end,
                               BigDecimal startsaldo) {
         if (geschaeftsjahr.isAbgeschlossen()) {
-            throw new IllegalStateException("Ein abgeschlossenes Geschaeftsjahr kann nicht mehr geaendert werden.");
+            throw new IllegalStateException("Ein abgeschlossenes Geschäftsjahr kann nicht mehr geändert werden.");
         }
         validiere(geschaeftsjahr, bezeichnung, start, end);
         geschaeftsjahr.setBezeichnung(bezeichnung);
@@ -73,7 +73,7 @@ public class GeschaeftsjahrService {
             throw new IllegalArgumentException("Bezeichnung darf nicht leer sein");
         }
         if (start == null || end == null) {
-            throw new IllegalArgumentException("Start- und Enddatum muessen gesetzt sein");
+            throw new IllegalArgumentException("Start- und Enddatum müssen gesetzt sein");
         }
         if (end.isBefore(start)) {
             throw new IllegalArgumentException("Enddatum darf nicht vor dem Startdatum liegen");
@@ -83,10 +83,10 @@ public class GeschaeftsjahrService {
                 continue;
             }
             if (andere.getBezeichnung().equalsIgnoreCase(bezeichnung)) {
-                throw new IllegalArgumentException("Geschaeftsjahr \"" + bezeichnung + "\" existiert bereits");
+                throw new IllegalArgumentException("Geschäftsjahr \"" + bezeichnung + "\" existiert bereits");
             }
             if (!start.isAfter(andere.getEndDatum()) && !end.isBefore(andere.getStartDatum())) {
-                throw new IllegalArgumentException("Zeitraum ueberschneidet sich mit \"" + andere.getBezeichnung()
+                throw new IllegalArgumentException("Zeitraum überschneidet sich mit \"" + andere.getBezeichnung()
                         + "\" (" + andere.getStartDatum() + " - " + andere.getEndDatum() + ")");
             }
         }

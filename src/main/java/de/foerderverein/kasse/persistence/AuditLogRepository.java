@@ -61,7 +61,7 @@ public class AuditLogRepository {
             }
             return result;
         } catch (SQLException e) {
-            throw new PersistenceException("Audit-Eintraege konnten nicht geladen werden", e);
+            throw new PersistenceException("Audit-Einträge konnten nicht geladen werden", e);
         }
     }
 
@@ -77,7 +77,7 @@ public class AuditLogRepository {
             ps.setLong(2, entityId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new PersistenceException("Audit-Eintraege konnten nicht geloescht werden", e);
+            throw new PersistenceException("Audit-Einträge konnten nicht gelöscht werden", e);
         }
     }
 

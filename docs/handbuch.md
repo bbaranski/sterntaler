@@ -182,11 +182,11 @@ Fünf Spalten können Sie per Doppelklick in der Zeile selbst bearbeiten, ohne d
 
 Das ist der schnelle Weg, um nach einem Bankabruf einen Stapel Buchungen zu kategorisieren.
 
-**Buchungen als Excel-Datei** bekommen Sie über **Exporte → Kontobewegungen exportieren…**. Zuerst fragt das Programm, was hinein soll: *Alle Kontobewegungen* oder nur die eines Geschäftsjahres — zur Auswahl stehen alle angelegten Jahre. Welche Buchungen zu einem Geschäftsjahr zählen, entscheidet dasselbe wie in der Tabelle: der Zeitraum des Jahres, sofern die Buchung nicht ausdrücklich einem anderen Jahr zugeordnet ist. Buchungen, die in kein Geschäftsjahr fallen, stehen deshalb nur im Export über alle Kontobewegungen. Die Datei enthält alle Felder, auch die, die Sie in der Tabelle ausgeblendet haben, und den Betrag als echte Zahl, sodass sich die Spalte in Excel direkt summieren lässt.
+**Buchungen als Excel-Datei** bekommen Sie über **Daten → Kontobewegungen exportieren…**. Zuerst fragt das Programm, was hinein soll: *Alle Kontobewegungen* oder nur die eines Geschäftsjahres — zur Auswahl stehen alle angelegten Jahre. Welche Buchungen zu einem Geschäftsjahr zählen, entscheidet dasselbe wie in der Tabelle: der Zeitraum des Jahres, sofern die Buchung nicht ausdrücklich einem anderen Jahr zugeordnet ist. Buchungen, die in kein Geschäftsjahr fallen, stehen deshalb nur im Export über alle Kontobewegungen. Die Datei enthält alle Felder, auch die, die Sie in der Tabelle ausgeblendet haben, und den Betrag als echte Zahl, sodass sich die Spalte in Excel direkt summieren lässt.
 
 ## Buchungen erfassen, ändern und stornieren
 
-**Neue Buchung** öffnet den Erfassungsdialog. Pflicht sind Konto, Datum, Betrag und Kategorie; alles andere ist freiwillig.
+**Neu…** öffnet den Erfassungsdialog. Pflicht sind Konto, Datum, Betrag und Kategorie; alles andere ist freiwillig.
 
 Das **Vorzeichen des Betrags** entscheidet über Einnahme oder Ausgabe: `100,00` ist eine Einnahme, `-25,00` eine Ausgabe. Es gibt kein eigenes Feld dafür.
 
@@ -197,7 +197,7 @@ Das **Vorzeichen des Betrags** entscheidet über Einnahme oder Ausgabe: `100,00`
 | Verwendungszweck | Was auf dem Kontoauszug steht |
 | Gegenkonto Name, IBAN | Wer gezahlt hat oder an wen gezahlt wurde |
 
-**Ändern** — Zeile auswählen, **Bearbeiten**. Für Kategorie, Aktivität, Geschäftsjahr, Kontoauszug und Rechnungsnummer geht es schneller direkt in der Tabelle (siehe voriger Abschnitt).
+**Ändern** — Zeile auswählen, **Bearbeiten…**; ein **Doppelklick auf die Zeile** tut dasselbe. Für Kategorie, Aktivität, Geschäftsjahr, Kontoauszug und Rechnungsnummer geht es schneller direkt in der Tabelle (siehe voriger Abschnitt).
 
 **Stornieren statt löschen** — Buchungen werden nie gelöscht. **Stornieren** markiert die Buchung als storniert; sie bleibt sichtbar, wird aber durchgestrichen dargestellt und zählt in keinem Bericht und keinem Saldo mehr mit. So bleibt nachvollziehbar, dass es sie gab — genau das will eine Kassenprüfung sehen.
 
@@ -227,7 +227,7 @@ Die Datei wird in den Belege-Ordner neben der Datenbankdatei kopiert; das Origin
 
 Für eine Einzahlung stellt das Programm eine **Zuwendungsbestätigung** nach dem amtlichen Vordruck aus — die Bescheinigung, mit der eine Spende oder ein Mitgliedsbeitrag in der Steuererklärung geltend gemacht wird.
 
-**So geht es:** In der Buchungsansicht die Einzahlung markieren und auf **Spendenbescheinigung…**. Der Knopf ist nur aktiv, wenn genau eine Buchung markiert ist, ihr Betrag positiv und sie nicht storniert ist — für Ausgaben und stornierte Zahlungen gibt es nichts zu bescheinigen.
+**So geht es:** Im Reiter **Buchungen** die Einzahlung markieren, dann **Post → Spendenbescheinigung zur Buchung…**. Der Menüpunkt ist nur wählbar, wenn dieser Reiter offen ist und dort genau eine Buchung markiert ist, deren Betrag positiv und die nicht storniert ist — für Ausgaben und stornierte Zahlungen gibt es nichts zu bescheinigen.
 
 Es öffnet sich ein Dialog mit allem, was auf dem Vordruck steht. Vorbelegt ist so viel wie möglich:
 
@@ -271,9 +271,9 @@ Importierte Buchungen tragen in der Spalte **Quelle** den Vermerk `HBCI_IMPORT`.
 
 ## Mitglieder verwalten
 
-Der Reiter **Mitglieder** funktioniert wie die Buchungsansicht: eine Tabelle, Spalten über **Spalten…** ein- und ausblendbar, Suche mit den Pfeil-Schaltflächen, Sortierung per Klick auf die Überschrift. Voreingestellt ist die Sortierung nach ID aufsteigend — das ist die Reihenfolge, in der die Mitglieder aufgenommen wurden.
+Der Reiter **Mitglieder** funktioniert wie die Buchungsansicht: eine Tabelle, Spalten über **Spalten…** ein- und ausblendbar, Suche mit den Pfeil-Schaltflächen, Sortierung per Klick auf die Überschrift. Voreingestellt ist die Sortierung nach ID aufsteigend — das ist die Reihenfolge, in der die Mitglieder aufgenommen wurden. Die ID-Spalte selbst ist ausgeblendet, weil sie im Alltag nichts aussagt; über **Spalten…** holen Sie sie bei Bedarf hervor.
 
-**Anlegen und ändern** — **Neu** öffnet einen leeren Mitgliedsdialog, **Bearbeiten** den der ausgewählten Zeile. Schneller geht es mit einem **Doppelklick auf die Zeile**; das öffnet denselben Dialog.
+**Anlegen und ändern** — **Neu…** öffnet einen leeren Mitgliedsdialog, **Bearbeiten…** den der ausgewählten Zeile. Schneller geht es mit einem **Doppelklick auf die Zeile**; das öffnet denselben Dialog.
 
 **Die Felder**
 
@@ -296,7 +296,7 @@ Wer austritt, wird auf **Inaktiv** gesetzt, nicht gelöscht. So bleiben die Beit
 
 **Mitgliederliste aus Excel übernehmen**
 
-Über **Exporte → Mitgliederliste exportieren…** erzeugen Sie eine Excel-Datei mit allen Mitgliedern und allen Feldern. **Import → Mitgliederliste importieren…** liest eine Datei in genau diesem Format wieder ein — der sichere Weg ist also: erst exportieren, die Datei bearbeiten, dann importieren.
+Über **Daten → Mitgliederliste exportieren…** erzeugen Sie eine Excel-Datei mit allen Mitgliedern und allen Feldern. **Daten → Mitgliederliste importieren…** liest eine Datei in genau diesem Format wieder ein — der sichere Weg ist also: erst exportieren, die Datei bearbeiten, dann importieren.
 
 Der Import ist streng: Enthält die Datei auch nur eine fehlerhafte Zeile, wird **nichts** übernommen, und das Programm nennt alle Fehler auf einmal. So entsteht nie ein halb importierter Stand.
 
@@ -308,7 +308,7 @@ Einladung zur Mitgliederversammlung, Beitragsbestätigung, Rundschreiben: Das Pr
 
 In einer gewachsenen Kasse, oder wenn Sie eine der drei gelöscht haben, holt die Schaltfläche **Mitgelieferte Vorlagen hinzufügen** sie nachträglich. Vorlagen, die schon vorhanden sind, bleiben dabei unberührt.
 
-**Eigene Vorlagen anlegen** — unter **Einstellungen → Serienbriefvorlagen…**. Eine Vorlage besteht aus einem Namen, einem Betreff für den E-Mail-Versand, einer Word-Datei und einem Vorschlagstext samt Signatur (Name und Rolle), den Sie beim Versand noch ändern können.
+**Eigene Vorlagen anlegen** — unter **Post → Serienbriefvorlagen…**. Eine Vorlage besteht aus einem Namen, einem Betreff für den E-Mail-Versand, einer Word-Datei und einem Vorschlagstext samt Signatur (Name und Rolle), den Sie beim Versand noch ändern können.
 
 **Platzhalter in der Word-Datei** schreiben Sie in doppelten geschweiften Klammern, zum Beispiel `{{Vorname}}`. Das Programm ersetzt genau diese:
 
@@ -327,10 +327,10 @@ Andere Schreibweisen bleiben stehen, wie sie sind: Steht in der Vorlage `{{Telef
 **Briefe erzeugen**
 
 1. Im Reiter **Mitglieder** die Empfänger markieren — eine Zeile, mehrere oder alle.
-2. Auf **Serienbrief…**.
+2. **Post → Serienbrief an Mitglieder…**.
 3. Vorlage wählen, Text und Signatur für diesen Versand anpassen.
 4. Versandart wählen: **Drucken** erzeugt eine Word-Datei mit allen Briefen hintereinander, **E-Mail** eine Nachricht mit allen Empfängern im BCC — niemand sieht die Adressen der anderen.
-5. **Erzeugen**.
+5. **Erzeugen…**.
 
 ## Die Berichte
 
@@ -381,9 +381,9 @@ Alle Buchungen des Jahres sind gesperrt: kein Ändern, kein Stornieren, kein Umh
 
 Es gibt keinen Server, der im Hintergrund für Sie sichert. Geht Ihr Rechner verloren, ist die Kasse weg — es sei denn, Sie haben eine Sicherheitskopie.
 
-**Exporte → Sicherheitskopie…** fragt nach einem Zielordner und legt darin einen neuen Unterordner an, benannt nach Datum und Uhrzeit. Eine bestehende Sicherung wird also nie überschrieben.
+**Daten → Sicherheitskopie…** fragt nach einem Zielordner und legt darin einen neuen Unterordner an, benannt nach Datum und Uhrzeit. Eine bestehende Sicherung wird also nie überschrieben.
 
-Darin liegen fünf Dinge:
+Darin liegen sechs Dinge:
 
 | Inhalt | Form |
 | --- | --- |
@@ -392,6 +392,7 @@ Darin liegen fünf Dinge:
 | Alle Mitglieder | `Mitgliederliste.xlsx` |
 | Alle Berichte | Ordner `Berichte` |
 | Alle Belege | Ordner `Belege` |
+| Alle Serienbriefvorlagen | Ordner `Vorlagen` |
 
 Im Ordner `Berichte` liegt alles, was sich aus dem Datenbestand erzeugen lässt: je Geschäftsjahr ein Kassenbericht, ein Kassenprüfbericht und eine Mitgliederentwicklung, je Kalenderjahr mit Buchungen eine Einnahmen-Überschuss-Rechnung, dazu die Mitgliederübersicht. Bei mehreren Konten steht das Konto im Dateinamen.
 
@@ -399,7 +400,7 @@ Die Excel-Dateien und die PDF-Berichte sind der Grund, warum diese Sicherung meh
 
 **Wann Sie sichern sollten:** nach jedem Jahresabschluss (unbedingt), nach jedem größeren Bankabruf, und bevor Sie etwas Größeres umstellen. Legen Sie die Sicherung auf ein anderes Medium als die Arbeitsdatei — ein externes Laufwerk oder einen Cloud-Ordner.
 
-**Wiederherstellen** — Kopieren Sie die Datenbankdatei aus der Sicherung an Ihren Arbeitsort und den Ordner `Belege` dorthin, wo das Programm die Belege erwartet: in den Ordner neben der Datenbankdatei, benannt nach ihr (bei `kasse.db` also `kasse-belege`). Dann starten Sie das Programm und wählen im Startfenster über **Öffnen…** diese Datei.
+**Wiederherstellen** — Kopieren Sie die Datenbankdatei aus der Sicherung an Ihren Arbeitsort und die beiden Ordner dorthin, wo das Programm sie erwartet: jeweils neben die Datenbankdatei, benannt nach ihr. Bei `kasse.db` wird aus `Belege` also `kasse-belege` und aus `Vorlagen` der Ordner `kasse-vorlagen`. Dann starten Sie das Programm und wählen im Startfenster über **Öffnen…** diese Datei.
 
 **Beim Übergeben der Kasse** an eine Nachfolgerin oder einen Nachfolger geben Sie eine vollständige Sicherheitskopie weiter, nicht nur die `.db`-Datei — sonst fehlen die Belege.
 
@@ -419,7 +420,8 @@ Die Excel-Dateien und die PDF-Berichte sind der Grund, warum diese Sicherung meh
 | Ein Umsatz fehlt nach dem Abruf | Er war schon da, oder sein Jahr ist abgeschlossen | Spalte **Bereits importiert?** im Abrufdialog ansehen |
 | Mitgliederimport bricht komplett ab | Mindestens eine Zeile ist fehlerhaft | Das Programm listet alle Fehler auf; Datei korrigieren und erneut importieren — es wurde nichts übernommen |
 | Ein Bericht hat keinen Briefkopf | Vereinsdaten fehlen | **Einstellungen → Vereinsdaten…** ausfüllen |
-| **Spendenbescheinigung…** bleibt grau | Die Buchung ist eine Ausgabe oder storniert | Genau eine nicht stornierte Einzahlung markieren |
+| **Post → Spendenbescheinigung zur Buchung…** ist grau | Es ist keine passende Buchung markiert, oder der Reiter **Mitglieder** steht im Vordergrund | Im Reiter **Buchungen** genau eine nicht stornierte Einzahlung markieren |
+| **Post → Serienbrief an Mitglieder…** ist grau | Es ist kein Mitglied markiert, oder der Reiter **Buchungen** steht im Vordergrund | Im Reiter **Mitglieder** die Empfänger markieren |
 | Das Programm verlangt Steuerangaben | Finanzamt, Steuernummer, Bescheiddatum oder Zwecke fehlen | **Einstellungen → Vereinsdaten…**, unterer Abschnitt |
 | Beträge in der EÜR stehen im falschen Bereich | Der Bereich der Kategorie stimmt nicht | **Einstellungen → Kategorien…** korrigieren, Bericht neu erzeugen |
 | Eine Buchung soll weg | Löschen ist nicht vorgesehen | **Stornieren** — sie bleibt sichtbar, zählt aber nirgends mehr mit |

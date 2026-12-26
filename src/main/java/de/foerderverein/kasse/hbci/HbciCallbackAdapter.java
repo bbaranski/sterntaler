@@ -45,7 +45,7 @@ class HbciCallbackAdapter extends AbstractHBCICallback {
             case HBCICallback.NEED_PT_PIN -> set(retData, pin);
             case HBCICallback.NEED_PT_TAN -> {
                 if (tanCallback == null) {
-                    throw new HbciException("Die Bank verlangt eine TAN, es ist aber keine TAN-Eingabe verfuegbar.");
+                    throw new HbciException("Die Bank verlangt eine TAN, es ist aber keine TAN-Eingabe verfügbar.");
                 }
                 set(retData, tanCallback.promptTan(msg));
             }

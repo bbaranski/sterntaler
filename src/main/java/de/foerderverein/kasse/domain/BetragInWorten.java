@@ -30,7 +30,7 @@ public final class BetragInWorten {
      * Eurobetraege bleiben ohne Cent-Teil: "Einhundertfünfzig Euro". */
     public static String text(long betragCent) {
         if (betragCent < 0) {
-            throw new IllegalArgumentException("Negative Betraege lassen sich nicht bescheinigen");
+            throw new IllegalArgumentException("Negative Beträge lassen sich nicht bescheinigen");
         }
         if (betragCent > MAXIMUM_CENT) {
             throw new IllegalArgumentException("Betrag zu gross: " + betragCent + " Cent");

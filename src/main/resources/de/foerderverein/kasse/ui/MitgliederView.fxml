@@ -19,12 +19,10 @@
             <padding>
                 <Insets top="8" right="8" bottom="8" left="8" />
             </padding>
-            <Button text="Neu" onAction="#onNeu" />
-            <Button fx:id="bearbeitenButton" text="Bearbeiten" onAction="#onBearbeiten" disable="true" />
+            <Button text="Neu…" onAction="#onNeu" />
+            <Button fx:id="bearbeitenButton" text="Bearbeiten…" onAction="#onBearbeiten" disable="true" />
             <Button fx:id="loeschenButton" text="Löschen" onAction="#onLoeschen" disable="true" />
             <Button fx:id="verlaufButton" text="Verlauf…" onAction="#onVerlauf" disable="true" />
-            <Separator orientation="VERTICAL" />
-            <Button fx:id="serienbriefButton" text="Serienbrief…" onAction="#onSerienbrief" disable="true" />
             <Separator orientation="VERTICAL" />
             <ToggleButton fx:id="filterAlleButton" text="Alle" selected="true">
                 <toggleGroup>
@@ -45,7 +43,7 @@
     <center>
         <TableView fx:id="mitgliederTable">
             <columns>
-                <TableColumn fx:id="idColumn" text="ID" prefWidth="60" />
+                <TableColumn fx:id="idColumn" text="ID" prefWidth="60" visible="false" />
                 <TableColumn fx:id="anredeColumn" text="Anrede" prefWidth="70" />
                 <TableColumn fx:id="vornameColumn" text="Vorname" prefWidth="120" />
                 <TableColumn fx:id="nachnameColumn" text="Nachname" prefWidth="120" />

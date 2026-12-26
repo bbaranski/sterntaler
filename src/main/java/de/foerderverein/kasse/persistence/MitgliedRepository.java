@@ -67,7 +67,7 @@ public class MitgliedRepository {
             ps.setLong(1, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new PersistenceException("Mitglied konnte nicht geloescht werden", e);
+            throw new PersistenceException("Mitglied konnte nicht gelöscht werden", e);
         }
     }
 

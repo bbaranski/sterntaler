@@ -74,7 +74,7 @@ public class BelegRepository {
             ps.setLong(1, buchungId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new PersistenceException("Beleg konnte nicht geloescht werden", e);
+            throw new PersistenceException("Beleg konnte nicht gelöscht werden", e);
         }
     }
 

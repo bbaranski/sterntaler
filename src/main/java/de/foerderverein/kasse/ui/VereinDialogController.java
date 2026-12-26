@@ -89,8 +89,11 @@ public class VereinDialogController {
         }
     }
 
+    /** Verwirft die Eingaben - deshalb heisst der Knopf "Abbrechen" und nicht "Schliessen", wie
+     * in den Verwaltungsdialogen, wo jeder Eintrag einzeln gespeichert wird und nichts verloren
+     * geht. */
     @FXML
-    private void onSchliessen() {
+    private void onAbbrechen() {
         ((Stage) nameField.getScene().getWindow()).close();
     }
 

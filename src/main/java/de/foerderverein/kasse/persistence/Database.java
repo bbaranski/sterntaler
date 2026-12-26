@@ -32,7 +32,7 @@ public final class Database {
      *         Serienbriefvorlagen genau einmal auszuliefern (siehe AppContext.create).
      */
     public boolean migrate() {
-        LOG.info("Fuehre Datenbank-Migrationen aus: {}", jdbcUrl);
+        LOG.info("Führe Datenbank-Migrationen aus: {}", jdbcUrl);
         Flyway flyway = Flyway.configure()
                 .dataSource(jdbcUrl, null, null)
                 .locations("classpath:db/migration")

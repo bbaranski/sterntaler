@@ -95,7 +95,7 @@ public class SerienbriefService {
     public Path erstelleSammeldruckDocx(Briefvorlage vorlage, List<Mitglied> empfaenger, String brieftext,
                                          String signaturName, String signaturRolle, Path ziel) throws IOException {
         if (empfaenger.isEmpty()) {
-            throw new IllegalArgumentException("Es wurden keine Empfaenger ausgewaehlt.");
+            throw new IllegalArgumentException("Es wurden keine Empfänger ausgewaehlt.");
         }
         byte[] vorlageBytes = Files.readAllBytes(vorlagenVerzeichnis.resolve(vorlage.getSpeicherpfad()));
         Verein verein = vereinRepository.find().orElse(null);

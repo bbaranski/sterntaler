@@ -130,7 +130,7 @@ public class GeschaeftsjahrDialogController {
             lade();
             onNeu();
         } catch (NumberFormatException e) {
-            fehlerLabel.setText("Startsaldo ungueltig, z. B. 1234,56");
+            fehlerLabel.setText("Startsaldo ungültig, z. B. 1234,56");
         } catch (Exception e) {
             fehlerLabel.setText(e.getMessage());
         }
@@ -144,7 +144,7 @@ public class GeschaeftsjahrDialogController {
             return;
         }
         if (pruefungsdatumPicker.getValue() == null) {
-            fehlerLabel.setText("Bitte ein Pruefungsdatum waehlen");
+            fehlerLabel.setText("Bitte ein Prüfungsdatum wählen");
             return;
         }
         ctx.geschaeftsjahrService.abschliessen(ausgewaehlt, pruefungsdatumPicker.getValue(), pruefungNameField.getText());

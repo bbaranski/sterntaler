@@ -16,15 +16,16 @@ import java.util.Map;
 import java.util.Optional;
 
 import javafx.application.Platform;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.SortedList;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -36,18 +37,17 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.input.MouseButton;
 import javafx.scene.control.Tooltip;
 import javafx.scene.control.cell.ComboBoxTableCell;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.HBox;
 import javafx.stage.FileChooser;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.converter.DefaultStringConverter;
 
 import de.foerderverein.kasse.app.AppContext;
-import de.foerderverein.kasse.app.Views;
+import de.foerderverein.kasse.domain.Dateiname;
 import de.foerderverein.kasse.domain.Aktivitaet;
 import de.foerderverein.kasse.domain.Beleg;
 import de.foerderverein.kasse.domain.Buchung;
@@ -108,10 +108,12 @@ public class BuchungenViewController {
     @FXML private TableColumn<Buchung, LocalDateTime> geaendertAmColumn;
     @FXML private TableColumn<Buchung, String> hbciHashColumn;
     @FXML private TableColumn<Buchung, Long> idColumn;
+    /** Gepflegt vom Auswahl-Listener; der MainController bindet den Menueeintrag daran. */
+    private final BooleanProperty spendenbescheinigungMoeglich = new SimpleBooleanProperty(false);
+
     @FXML private Button bearbeitenButton;
     @FXML private Button stornierenButton;
     @FXML private Button verlaufButton;
-    @FXML private Button spendenbescheinigungButton;
     @FXML private Label statusLabel;
     @FXML private TextField suchFeld;
     @FXML private Button suchZurueckButton;
@@ -145,7 +147,7 @@ public class BuchungenViewController {
                 ladeGeschaeftsjahrDaten();
             } catch (IllegalStateException e) {
                 b.setGeschaeftsjahrId(alt);
-                zeigeFehler("Geschäftsjahr konnte nicht geändert werden", e);
+                Dialoge.zeigeFehler("Geschäftsjahr konnte nicht geändert werden", e);
                 buchungenTable.refresh();
             }
         });
@@ -159,7 +161,7 @@ public class BuchungenViewController {
                 ctx.buchungService.aktualisiere(b);
             } catch (IllegalStateException e) {
                 b.setKontoauszug(alt);
-                zeigeFehler("Kontoauszug konnte nicht geaendert werden", e);
+                Dialoge.zeigeFehler("Kontoauszug konnte nicht geändert werden", e);
             }
             buchungenTable.refresh();
         });
@@ -179,7 +181,7 @@ public class BuchungenViewController {
                 ctx.buchungService.aktualisiere(b);
             } catch (IllegalStateException e) {
                 b.setKategorieId(alt);
-                zeigeFehler("Kategorie konnte nicht geaendert werden", e);
+                Dialoge.zeigeFehler("Kategorie konnte nicht geändert werden", e);
             }
             buchungenTable.refresh();
         });
@@ -196,7 +198,7 @@ public class BuchungenViewController {
                 ctx.buchungService.aktualisiere(b);
             } catch (IllegalStateException e) {
                 b.setAktivitaetId(alt);
-                zeigeFehler("Aktivität konnte nicht geändert werden", e);
+                Dialoge.zeigeFehler("Aktivität konnte nicht geändert werden", e);
             }
             buchungenTable.refresh();
         });
@@ -217,7 +219,7 @@ public class BuchungenViewController {
                 ctx.buchungService.aktualisiere(b);
             } catch (IllegalStateException e) {
                 b.setRechnungsnummer(alt);
-                zeigeFehler("Rechnungsnummer konnte nicht geaendert werden", e);
+                Dialoge.zeigeFehler("Rechnungsnummer konnte nicht geändert werden", e);
             }
             buchungenTable.refresh();
         });
@@ -291,22 +293,31 @@ public class BuchungenViewController {
         // Bewusst nicht gespeichert, eine manuelle Sortierung gilt nur fuer die laufende Sitzung.
         idColumn.setSortType(TableColumn.SortType.DESCENDING);
         buchungenTable.getSortOrder().setAll(idColumn);
-        buchungenTable.setRowFactory(tv -> new TableRow<>() {
-            @Override
-            protected void updateItem(Buchung item, boolean empty) {
-                super.updateItem(item, empty);
-                pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("storniert"),
-                        !empty && item != null && item.isStorniert());
-            }
+        buchungenTable.setRowFactory(tv -> {
+            TableRow<Buchung> zeile = new TableRow<>() {
+                @Override
+                protected void updateItem(Buchung item, boolean empty) {
+                    super.updateItem(item, empty);
+                    pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("storniert"),
+                            !empty && item != null && item.isStorniert());
+                }
+            };
+            // Doppelklick oeffnet die Buchung zum Bearbeiten - dieselbe Geste wie in der
+            // Mitgliederansicht (siehe MitgliederViewController).
+            zeile.setOnMouseClicked(event -> {
+                if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2 && !zeile.isEmpty()) {
+                    onBearbeiten();
+                }
+            });
+            return zeile;
         });
-        // Bearbeiten/Stornieren bleiben absichtlich dauerhaft deaktiviert (siehe FXML) - Buchungen
-        // sollen nicht mehr manuell erstellt oder geaendert werden koennen, die Funktionalitaet
-        // selbst (onBearbeiten/onStornieren/BuchungService) bleibt aber unangetastet bestehen.
+
         buchungenTable.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) -> {
+            bearbeitenButton.setDisable(sel == null);
+            // Eine bereits stornierte Buchung noch einmal zu stornieren, ergibt nichts.
+            stornierenButton.setDisable(sel == null || sel.isStorniert());
             verlaufButton.setDisable(sel == null);
-            // Bescheinigt wird nur, was tatsaechlich eingegangen ist: eine Einzahlung, die nicht
-            // storniert wurde. Eine Ausgabe oder eine stornierte Zahlung gibt es steuerlich nicht.
-            spendenbescheinigungButton.setDisable(sel == null || sel.getBetragCent() <= 0 || sel.isStorniert());
+            spendenbescheinigungMoeglich.set(sel != null && sel.getBetragCent() > 0 && !sel.isStorniert());
         });
 
         new TabellenSuche<>(buchungenTable, suchFeld, suchWeiterButton, suchZurueckButton, suchTrefferLabel,
@@ -316,6 +327,11 @@ public class BuchungenViewController {
         ladeBuchungen();
 
         Platform.runLater(this::pruefeKontoVorhanden);
+    }
+
+    /** Eigentuemerfenster fuer die von hier geoeffneten Dialoge (siehe Dialoge.zeigeModal). */
+    private Window fenster() {
+        return buchungenTable.getScene().getWindow();
     }
 
     void pruefeKontoVorhanden() {
@@ -569,9 +585,9 @@ public class BuchungenViewController {
             belegeByBuchungId.put(buchung.getId(), beleg);
             buchungenTable.refresh();
         } catch (IllegalArgumentException | IllegalStateException e) {
-            zeigeFehler("Beleg konnte nicht hochgeladen werden", e);
+            Dialoge.zeigeFehler("Beleg konnte nicht hochgeladen werden", e);
         } catch (IOException e) {
-            zeigeFehler("Beleg konnte nicht gelesen werden", e);
+            Dialoge.zeigeFehler("Beleg konnte nicht gelesen werden", e);
         }
     }
 
@@ -581,7 +597,7 @@ public class BuchungenViewController {
         }
         ctx.belegService.findByBuchungId(buchung.getId()).ifPresentOrElse(
                 this::oeffneBeleg,
-                () -> zeigeFehler("Beleg konnte nicht geoeffnet werden",
+                () -> Dialoge.zeigeFehler("Beleg konnte nicht geöffnet werden",
                         new IllegalStateException("Kein Beleg vorhanden")));
     }
 
@@ -590,7 +606,7 @@ public class BuchungenViewController {
             return;
         }
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Beleg zu dieser Buchung entfernen? Die Datei wird dabei unwiderruflich geloescht.",
+                "Beleg zu dieser Buchung entfernen? Die Datei wird dabei unwiderruflich gelöscht.",
                 ButtonType.YES, ButtonType.NO);
         confirm.setHeaderText("Beleg entfernen");
         if (confirm.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
@@ -606,7 +622,7 @@ public class BuchungenViewController {
                 Desktop.getDesktop().open(ctx.belegService.pfadZuDatei(beleg).toFile());
             }
         } catch (IOException e) {
-            zeigeFehler("Beleg konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Beleg konnte nicht geöffnet werden", e);
         }
     }
 
@@ -642,7 +658,7 @@ public class BuchungenViewController {
         }
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                 "Buchung vom " + ausgewaehlt.getBuchungsdatum().format(DATUM_FORMAT)
-                        + " ueber " + BETRAG_FORMAT.format(ausgewaehlt.getBetragEuro()) + " stornieren?\n"
+                        + " über " + BETRAG_FORMAT.format(ausgewaehlt.getBetragEuro()) + " stornieren?\n"
                         + "Die Buchung bleibt zur Nachvollziehbarkeit sichtbar, wird aber als storniert markiert.",
                 ButtonType.YES, ButtonType.NO);
         confirm.setHeaderText("Buchung stornieren");
@@ -651,7 +667,7 @@ public class BuchungenViewController {
                 ctx.buchungService.storniere(ausgewaehlt);
                 ladeBuchungen();
             } catch (IllegalStateException e) {
-                zeigeFehler("Buchung konnte nicht storniert werden", e);
+                Dialoge.zeigeFehler("Buchung konnte nicht storniert werden", e);
             }
         }
     }
@@ -663,18 +679,11 @@ public class BuchungenViewController {
             return;
         }
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/BuchungVerlaufDialog.fxml");
-            Parent root = loader.load();
-            BuchungVerlaufDialogController controller = loader.getController();
-            controller.setBuchung(ausgewaehlt);
-
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("Verlauf");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Dialoge.<BuchungVerlaufDialogController>zeigeModal(
+                    "/de/foerderverein/kasse/ui/BuchungVerlaufDialog.fxml", "Verlauf", fenster(),
+                    controller -> controller.setBuchung(ausgewaehlt));
         } catch (Exception e) {
-            zeigeFehler("Verlauf konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Verlauf konnte nicht geöffnet werden", e);
         }
     }
 
@@ -683,7 +692,7 @@ public class BuchungenViewController {
         List<Konto> hbciFaehig = kontenById.values().stream().filter(Konto::isHbciEingerichtet).toList();
         if (hbciFaehig.isEmpty()) {
             Alert hinweis = new Alert(Alert.AlertType.INFORMATION,
-                    "Fuer kein Konto ist ein HBCI-Zugang eingerichtet. Bitte zuerst unter "
+                    "Für kein Konto ist ein HBCI-Zugang eingerichtet. Bitte zuerst unter "
                             + "\"Einstellungen → Konto-Einstellungen\" den HBCI-Zugang hinterlegen.");
             hinweis.setHeaderText("HBCI-Zugang fehlt");
             hinweis.showAndWait();
@@ -692,7 +701,7 @@ public class BuchungenViewController {
         Konto konto = hbciFaehig.get(0);
         if (hbciFaehig.size() > 1) {
             ChoiceDialog<Konto> auswahl = new ChoiceDialog<>(hbciFaehig.get(0), hbciFaehig);
-            auswahl.setHeaderText("Fuer welches Konto sollen Umsaetze abgerufen werden?");
+            auswahl.setHeaderText("Für welches Konto sollen Umsätze abgerufen werden?");
             Optional<Konto> gewaehlt = auswahl.showAndWait();
             if (gewaehlt.isEmpty()) {
                 return;
@@ -701,23 +710,19 @@ public class BuchungenViewController {
         }
 
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/HbciImportDialog.fxml");
-            Parent root = loader.load();
-            HbciImportDialogController controller = loader.getController();
-            controller.setKonto(konto);
-            controller.setKategorien(kategorienAktiv());
-
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("HBCI-Umsatzabruf");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Konto gewaehltesKonto = konto;
+            HbciImportDialogController controller = Dialoge.zeigeModal(
+                    "/de/foerderverein/kasse/ui/HbciImportDialog.fxml", "HBCI-Umsatzabruf", fenster(),
+                    (HbciImportDialogController c) -> {
+                        c.setKonto(gewaehltesKonto);
+                        c.setKategorien(kategorienAktiv());
+                    });
 
             if (controller.isImportiert()) {
                 ladeBuchungen();
             }
         } catch (Exception e) {
-            zeigeFehler("HBCI-Abruf konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("HBCI-Abruf konnte nicht geöffnet werden", e);
         }
     }
 
@@ -727,11 +732,19 @@ public class BuchungenViewController {
         SpaltenKonfiguration.zeigeDialog(buchungenTable, "buchungen", owner);
     }
 
+    /** Ob zur ausgewaehlten Buchung eine Bescheinigung ausgestellt werden kann: Bescheinigt wird
+     * nur, was tatsaechlich eingegangen ist - eine Einzahlung, die nicht storniert wurde. Eine
+     * Ausgabe oder eine stornierte Zahlung gibt es steuerlich nicht. Der MainController
+     * bindet daran den Menueeintrag "Post - Spendenbescheinigung zur Buchung...". */
+    ReadOnlyBooleanProperty spendenbescheinigungMoeglichProperty() {
+        return spendenbescheinigungMoeglich;
+    }
+
     /** Zuwendungsbestaetigung zur ausgewaehlten Einzahlung: Angaben im Dialog pruefen,
      * Speicherort waehlen, PDF schreiben und oeffnen - derselbe Ablauf wie bei den Berichten im
-     * Hauptmenue. Die Ausstellung vermerkt der Dienst selbst. */
-    @FXML
-    private void onSpendenbescheinigung() {
+     * Hauptmenue. Die Ausstellung vermerkt der Dienst selbst. Aufgerufen vom Hauptmenue (siehe
+     * MainController.onSpendenbescheinigung), nicht mehr von einem Knopf in der Werkzeugleiste. */
+    void spendenbescheinigungErstellen() {
         Buchung ausgewaehlt = buchungenTable.getSelectionModel().getSelectedItem();
         if (ausgewaehlt == null) {
             return;
@@ -753,7 +766,7 @@ public class BuchungenViewController {
 
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Spendenbescheinigung speichern");
-        fileChooser.setInitialFileName("Spendenbescheinigung-" + dateinamensicher(angaben.name()) + "-"
+        fileChooser.setInitialFileName("Spendenbescheinigung-" + Dateiname.sicher(angaben.name()) + "-"
                 + angaben.tagDerZuwendung() + ".pdf");
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF-Datei", "*.pdf"));
         File datei = fileChooser.showSaveDialog(buchungenTable.getScene().getWindow());
@@ -763,70 +776,36 @@ public class BuchungenViewController {
 
         try {
             ctx.spendenbescheinigungService.erstelle(datei.toPath(), angaben);
-            oeffneDatei(datei);
+            Dialoge.oeffneDatei(datei);
         } catch (IOException | RuntimeException e) {
-            zeigeFehler("Spendenbescheinigung konnte nicht erstellt werden", e);
+            Dialoge.zeigeFehler("Spendenbescheinigung konnte nicht erstellt werden", e);
         }
     }
 
     private SpendenbescheinigungService.Angaben frageAngabenAb(Buchung buchung) {
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/SpendenbescheinigungDialog.fxml");
-            Parent root = loader.load();
-            SpendenbescheinigungDialogController controller = loader.getController();
-            controller.setDaten(buchung);
-
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.initOwner(buchungenTable.getScene().getWindow());
-            stage.setTitle("Spendenbescheinigung");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            SpendenbescheinigungDialogController controller = Dialoge.zeigeModal(
+                    "/de/foerderverein/kasse/ui/SpendenbescheinigungDialog.fxml", "Spendenbescheinigung",
+                    fenster(), (SpendenbescheinigungDialogController c) -> c.setDaten(buchung));
             return controller.getAngaben().orElse(null);
         } catch (Exception e) {
-            zeigeFehler("Dialog für die Spendenbescheinigung konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Dialog für die Spendenbescheinigung konnte nicht geöffnet werden", e);
             return null;
         }
     }
 
-    /** Der Name des Zuwendenden ist freier Text und taugt so nicht als Dateiname. */
-    private String dateinamensicher(String name) {
-        return name.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
-    }
 
-    private void oeffneDatei(File datei) {
-        try {
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(datei);
-            }
-        } catch (IOException e) {
-            // Bewusst geschluckt wie beim Oeffnen eines Belegs: Die Datei ist geschrieben, nur
-            // das Anzeigen hat nicht geklappt.
-        }
-    }
 
     private BuchungDialogController openBuchungDialog(Buchung buchung) {
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/BuchungDialog.fxml");
-            Parent root = loader.load();
-            BuchungDialogController controller = loader.getController();
-            controller.setDaten(buchung, List.copyOf(kontenById.values()), kategorienAktiv(), aktivitaetenAktiv());
-
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle(buchung == null ? "Neue Buchung" : "Buchung bearbeiten");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
-            return controller;
+            return Dialoge.zeigeModal("/de/foerderverein/kasse/ui/BuchungDialog.fxml",
+                    buchung == null ? "Neue Buchung" : "Buchung bearbeiten", fenster(),
+                    (BuchungDialogController controller) -> controller.setDaten(buchung,
+                            List.copyOf(kontenById.values()), kategorienAktiv(), aktivitaetenAktiv()));
         } catch (Exception e) {
-            zeigeFehler("Buchungsdialog konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Buchungsdialog konnte nicht geöffnet werden", e);
             return null;
         }
     }
 
-    private void zeigeFehler(String kontext, Exception e) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, kontext + ":\n" + e.getMessage());
-        alert.setHeaderText("Fehler");
-        alert.showAndWait();
-    }
 }

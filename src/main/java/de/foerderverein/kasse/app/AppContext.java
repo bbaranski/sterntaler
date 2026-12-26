@@ -31,13 +31,19 @@ import de.foerderverein.kasse.service.KategorieService;
 import de.foerderverein.kasse.service.KontobewegungenExportService;
 import de.foerderverein.kasse.service.KontoService;
 import de.foerderverein.kasse.service.MitgliedService;
+import de.foerderverein.kasse.service.MitgliederlisteService;
 import de.foerderverein.kasse.service.SerienbriefService;
 import de.foerderverein.kasse.service.SicherheitskopieService;
 import de.foerderverein.kasse.service.SpendenbescheinigungService;
 import de.foerderverein.kasse.service.VereinService;
 
 /** Bewusst kein DI-Framework (Guice/Spring) - bei dieser Groesse reicht eine simple, manuell
- * verdrahtete Composition Root, die beim Start einmal aufgebaut wird. */
+ * verdrahtete Composition Root, die beim Start einmal aufgebaut wird.
+ *
+ * <p>Die Services entstehen im Konstruktor und werden den Feldern direkt zugewiesen. Vorher ging
+ * das ueber einen Konstruktor mit sechzehn Parametern, den create(...) befuellte: Ein neuer
+ * Service war dann an vier Stellen nachzutragen, und die Reihenfolge der Parameter musste zur
+ * Reihenfolge der Felder passen - ein Vertippen fiel nur auf, wenn sich die Typen unterschieden. */
 public final class AppContext {
 
     private static final Logger LOG = LoggerFactory.getLogger(AppContext.class);
@@ -50,6 +56,7 @@ public final class AppContext {
     public final BelegService belegService;
     public final GeschaeftsjahrService geschaeftsjahrService;
     public final BerichtService berichtService;
+    public final MitgliederlisteService mitgliederlisteService;
     public final KontobewegungenExportService kontobewegungenExportService;
     public final SicherheitskopieService sicherheitskopieService;
     public final BriefvorlageService briefvorlageService;
@@ -59,33 +66,7 @@ public final class AppContext {
     public final VereinService vereinService;
     public final SpendenbescheinigungService spendenbescheinigungService;
 
-    private AppContext(KontoService kontoService, KategorieService kategorieService, BuchungService buchungService,
-                        MitgliedService mitgliedService, AktivitaetService aktivitaetService, BelegService belegService,
-                        GeschaeftsjahrService geschaeftsjahrService, BerichtService berichtService,
-                        KontobewegungenExportService kontobewegungenExportService,
-                        SicherheitskopieService sicherheitskopieService, BriefvorlageService briefvorlageService,
-                        SerienbriefService serienbriefService, HbciImportService hbciImportService,
-                        CredentialStore credentialStore, VereinService vereinService,
-                        SpendenbescheinigungService spendenbescheinigungService) {
-        this.kontoService = kontoService;
-        this.kategorieService = kategorieService;
-        this.buchungService = buchungService;
-        this.mitgliedService = mitgliedService;
-        this.aktivitaetService = aktivitaetService;
-        this.belegService = belegService;
-        this.geschaeftsjahrService = geschaeftsjahrService;
-        this.berichtService = berichtService;
-        this.kontobewegungenExportService = kontobewegungenExportService;
-        this.sicherheitskopieService = sicherheitskopieService;
-        this.briefvorlageService = briefvorlageService;
-        this.serienbriefService = serienbriefService;
-        this.hbciImportService = hbciImportService;
-        this.credentialStore = credentialStore;
-        this.vereinService = vereinService;
-        this.spendenbescheinigungService = spendenbescheinigungService;
-    }
-
-    public static AppContext create(Path databaseFile) {
+    private AppContext(Path databaseFile) {
         Database database = new Database(databaseFile);
         boolean datenbankNeuAngelegt = database.migrate();
 
@@ -105,6 +86,7 @@ public final class AppContext {
         CredentialStore credentialStore = new CredentialStore();
         MitgliedService mitgliedService = new MitgliedService(mitgliedRepository, auditLogRepository);
         GeschaeftsjahrService geschaeftsjahrService = new GeschaeftsjahrService(geschaeftsjahrRepository);
+        MitgliederlisteService mitgliederlisteService = new MitgliederlisteService(mitgliedService);
         BerichtService berichtService = new BerichtService(buchungRepository, kategorieRepository,
                 aktivitaetRepository, mitgliedService, geschaeftsjahrService, vereinRepository);
         KontobewegungenExportService kontobewegungenExportService = new KontobewegungenExportService(
@@ -125,26 +107,30 @@ public final class AppContext {
             }
         }
 
-        return new AppContext(
-                new KontoService(kontoRepository),
-                new KategorieService(kategorieRepository),
-                new BuchungService(buchungRepository, geschaeftsjahrRepository, geschaeftsjahrService,
-                        auditLogRepository, kategorieRepository, aktivitaetRepository),
-                mitgliedService,
-                new AktivitaetService(aktivitaetRepository),
-                new BelegService(belegRepository, geschaeftsjahrService, belegeVerzeichnis),
-                geschaeftsjahrService,
-                berichtService,
-                kontobewegungenExportService,
-                new SicherheitskopieService(kontobewegungenExportService, berichtService,
-                        new KontoService(kontoRepository), geschaeftsjahrService, buchungRepository,
-                        belegeVerzeichnis, databaseFile),
-                briefvorlageService,
-                new SerienbriefService(vorlagenVerzeichnis, vereinRepository),
-                new HbciImportService(buchungRepository, credentialStore),
-                credentialStore,
-                new VereinService(vereinRepository),
-                new SpendenbescheinigungService(vereinRepository,
-                        new SpendenbescheinigungRepository(database)));
+        this.kontoService = new KontoService(kontoRepository);
+        this.kategorieService = new KategorieService(kategorieRepository);
+        this.buchungService = new BuchungService(buchungRepository, geschaeftsjahrRepository, geschaeftsjahrService,
+                auditLogRepository, kategorieRepository, aktivitaetRepository);
+        this.mitgliedService = mitgliedService;
+        this.aktivitaetService = new AktivitaetService(aktivitaetRepository);
+        this.belegService = new BelegService(belegRepository, geschaeftsjahrService, belegeVerzeichnis);
+        this.geschaeftsjahrService = geschaeftsjahrService;
+        this.berichtService = berichtService;
+        this.mitgliederlisteService = mitgliederlisteService;
+        this.kontobewegungenExportService = kontobewegungenExportService;
+        this.sicherheitskopieService = new SicherheitskopieService(kontobewegungenExportService, berichtService,
+                mitgliederlisteService, this.kontoService, geschaeftsjahrService, buchungRepository,
+                belegeVerzeichnis, vorlagenVerzeichnis, databaseFile);
+        this.briefvorlageService = briefvorlageService;
+        this.serienbriefService = new SerienbriefService(vorlagenVerzeichnis, vereinRepository);
+        this.hbciImportService = new HbciImportService(buchungRepository, credentialStore);
+        this.credentialStore = credentialStore;
+        this.vereinService = new VereinService(vereinRepository);
+        this.spendenbescheinigungService = new SpendenbescheinigungService(vereinRepository,
+                new SpendenbescheinigungRepository(database));
+    }
+
+    public static AppContext create(Path databaseFile) {
+        return new AppContext(databaseFile);
     }
 }

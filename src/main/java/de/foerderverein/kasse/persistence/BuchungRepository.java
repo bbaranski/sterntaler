@@ -60,7 +60,7 @@ public class BuchungRepository {
                 return rs.next();
             }
         } catch (SQLException e) {
-            throw new PersistenceException("Duplikatspruefung fehlgeschlagen", e);
+            throw new PersistenceException("Duplikatsprüfung fehlgeschlagen", e);
         }
     }
 

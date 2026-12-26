@@ -60,7 +60,7 @@
                 <Insets top="8" right="16" bottom="16" left="16" />
             </padding>
             <Label fx:id="fehlerLabel" styleClass="fehler-label" />
-            <Button text="Abbrechen" onAction="#onAbbrechen" />
+            <Button text="Abbrechen" onAction="#onAbbrechen" cancelButton="true" />
             <Button text="Speichern" onAction="#onSpeichern" defaultButton="true" />
         </HBox>
     </bottom>

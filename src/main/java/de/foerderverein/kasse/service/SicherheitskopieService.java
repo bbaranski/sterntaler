@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.TreeSet;
 
+import de.foerderverein.kasse.domain.Dateiname;
 import de.foerderverein.kasse.domain.Buchung;
 import de.foerderverein.kasse.domain.Geschaeftsjahr;
 import de.foerderverein.kasse.domain.Konto;
@@ -30,23 +31,28 @@ public class SicherheitskopieService {
 
     private final KontobewegungenExportService kontobewegungenExportService;
     private final BerichtService berichtService;
+    private final MitgliederlisteService mitgliederlisteService;
     private final KontoService kontoService;
     private final GeschaeftsjahrService geschaeftsjahrService;
     private final BuchungRepository buchungRepository;
     private final Path belegeVerzeichnis;
+    private final Path vorlagenVerzeichnis;
     private final Path databaseFile;
 
     public SicherheitskopieService(KontobewegungenExportService kontobewegungenExportService,
-                                    BerichtService berichtService, KontoService kontoService,
+                                    BerichtService berichtService,
+                                    MitgliederlisteService mitgliederlisteService, KontoService kontoService,
                                     GeschaeftsjahrService geschaeftsjahrService,
                                     BuchungRepository buchungRepository,
-                                    Path belegeVerzeichnis, Path databaseFile) {
+                                    Path belegeVerzeichnis, Path vorlagenVerzeichnis, Path databaseFile) {
         this.kontobewegungenExportService = kontobewegungenExportService;
         this.berichtService = berichtService;
+        this.mitgliederlisteService = mitgliederlisteService;
         this.kontoService = kontoService;
         this.geschaeftsjahrService = geschaeftsjahrService;
         this.buchungRepository = buchungRepository;
         this.belegeVerzeichnis = belegeVerzeichnis;
+        this.vorlagenVerzeichnis = vorlagenVerzeichnis;
         this.databaseFile = databaseFile;
     }
 
@@ -60,9 +66,10 @@ public class SicherheitskopieService {
 
         kontobewegungenExportService.exportiereAlleBuchungenAlsExcel(
                 sicherheitskopieOrdner.resolve("Kontobewegungen.xlsx"));
-        berichtService.exportiereMitgliederliste(sicherheitskopieOrdner.resolve("Mitgliederliste.xlsx"));
+        mitgliederlisteService.exportiereMitgliederliste(sicherheitskopieOrdner.resolve("Mitgliederliste.xlsx"));
         schreibeBerichte(sicherheitskopieOrdner.resolve("Berichte"));
-        kopiereBelege(sicherheitskopieOrdner);
+        kopiereOrdner(belegeVerzeichnis, sicherheitskopieOrdner.resolve("Belege"));
+        kopiereOrdner(vorlagenVerzeichnis, sicherheitskopieOrdner.resolve("Vorlagen"));
         Files.copy(databaseFile, sicherheitskopieOrdner.resolve(databaseFile.getFileName()),
                 StandardCopyOption.REPLACE_EXISTING);
 
@@ -89,7 +96,7 @@ public class SicherheitskopieService {
         // je Jahr - aber unabhaengig vom Konto, Mitglieder haengen an keinem.
         for (Geschaeftsjahr jahr : geschaeftsjahre) {
             berichtService.erstelleMitgliederbericht(berichteOrdner.resolve(
-                    "Mitgliederentwicklung-" + dateinamensicher(jahr.getBezeichnung()) + ".pdf"), jahr);
+                    "Mitgliederentwicklung-" + bezeichnung(jahr.getBezeichnung()) + ".pdf"), jahr);
         }
 
         TreeSet<Integer> jahreMitBuchungen = new TreeSet<>();
@@ -103,9 +110,9 @@ public class SicherheitskopieService {
         // derselbe Zusatz.
         boolean mehrereKonten = konten.size() > 1;
         for (Konto konto : konten) {
-            String kontoZusatz = mehrereKonten ? "-" + dateinamensicher(konto.getBezeichnung()) : "";
+            String kontoZusatz = mehrereKonten ? "-" + bezeichnung(konto.getBezeichnung()) : "";
             for (Geschaeftsjahr jahr : geschaeftsjahre) {
-                String name = dateinamensicher(jahr.getBezeichnung()) + kontoZusatz + ".pdf";
+                String name = bezeichnung(jahr.getBezeichnung()) + kontoZusatz + ".pdf";
                 berichtService.erstelleKassenbericht(berichteOrdner.resolve("Kassenbericht-" + name),
                         konto, jahr);
                 berichtService.erstelleBuchungsjournal(
@@ -118,21 +125,29 @@ public class SicherheitskopieService {
         }
     }
 
+
     /** Bezeichnungen von Konto und Geschaeftsjahr sind freier Text und koennen Zeichen enthalten,
-     * die in Dateinamen nicht zulaessig sind. */
-    private String dateinamensicher(String bezeichnung) {
-        return bezeichnung == null ? "ohne-Bezeichnung" : bezeichnung.replaceAll("[\\\\/:*?\"<>|]", "_");
+     * die in Dateinamen nicht zulaessig sind. Fehlt die Bezeichnung ganz, braucht die Datei
+     * trotzdem einen erkennbaren Namen - ein leerer Teil ergaebe "Kassenbericht--2026.pdf". */
+    private String bezeichnung(String wert) {
+        return wert == null ? "ohne-Bezeichnung" : Dateiname.sicher(wert);
     }
 
-    private void kopiereBelege(Path sicherheitskopieOrdner) throws IOException {
-        if (!Files.isDirectory(belegeVerzeichnis)) {
+    /** Kopiert die Dateien eines Ordners flach ins Ziel - gebraucht fuer die Belege und fuer die
+     * Serienbriefvorlagen, die beide als Geschwisterordner neben der Datenbankdatei liegen (siehe
+     * AppConfig). Der Zielordner entsteht erst, wenn es wirklich etwas zu kopieren gibt: Ein
+     * leerer "Vorlagen"-Ordner in der Sicherung waere nur irrefuehrend. */
+    private void kopiereOrdner(Path quelle, Path ziel) throws IOException {
+        if (!Files.isDirectory(quelle)) {
             return;
         }
-        Path belegeZiel = sicherheitskopieOrdner.resolve("Belege");
-        try (var dateien = Files.list(belegeVerzeichnis)) {
+        try (var dateien = Files.list(quelle)) {
             for (Path datei : dateien.toList()) {
-                Files.createDirectories(belegeZiel);
-                Files.copy(datei, belegeZiel.resolve(datei.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+                if (!Files.isRegularFile(datei)) {
+                    continue;
+                }
+                Files.createDirectories(ziel);
+                Files.copy(datei, ziel.resolve(datei.getFileName()), StandardCopyOption.REPLACE_EXISTING);
             }
         }
     }

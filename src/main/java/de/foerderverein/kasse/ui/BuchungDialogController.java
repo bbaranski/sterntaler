@@ -90,15 +90,15 @@ public class BuchungDialogController {
         try {
             betrag = new BigDecimal(betragField.getText().trim().replace(',', '.'));
         } catch (NumberFormatException e) {
-            fehlerLabel.setText("Betrag ungueltig, z. B. -25,00");
+            fehlerLabel.setText("Betrag ungültig, z. B. -25,00");
             return;
         }
         if (konto == null) {
-            fehlerLabel.setText("Bitte ein Konto waehlen");
+            fehlerLabel.setText("Bitte ein Konto wählen");
             return;
         }
         if (datum == null) {
-            fehlerLabel.setText("Bitte ein Datum waehlen");
+            fehlerLabel.setText("Bitte ein Datum wählen");
             return;
         }
         if (betrag.compareTo(BigDecimal.ZERO) == 0) {

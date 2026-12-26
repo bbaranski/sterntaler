@@ -25,8 +25,11 @@ class HandbuchTest {
     private static final String MAIN_VIEW = "/de/foerderverein/kasse/ui/MainView.fxml";
 
     /** Beschriftungen von {@code <Menu text="…">} und {@code <MenuItem text="…">}; andere
-     * text-Attribute (Reiter, Spaltenueberschriften) bleiben bewusst aussen vor. */
-    private static final Pattern MENUE_BESCHRIFTUNG = Pattern.compile("<Menu(?:Item)?\\s+text=\"([^\"]+)\"");
+     * text-Attribute (Reiter, Spaltenueberschriften) bleiben bewusst aussen vor. Das
+     * {@code [^>]*?} laesst Attribute vor dem text zu - ein Eintrag mit fx:id davor wurde sonst
+     * ungeprueft uebergangen. */
+    private static final Pattern MENUE_BESCHRIFTUNG =
+            Pattern.compile("<Menu(?:Item)?\\s+[^>]*?text=\"([^\"]+)\"");
 
     @Test
     void jederMenuepunktIstImHandbuchBeschrieben() throws IOException {
@@ -54,6 +57,9 @@ class HandbuchTest {
         assertTrue(beschriftungen.size() >= 15,
                 "Zu wenige Menuebeschriftungen gefunden, Muster passt nicht mehr: " + beschriftungen);
         assertTrue(beschriftungen.contains("Kassenbericht"), beschriftungen.toString());
+        // Steht fx:id vor dem text-Attribut, hat das Muster den Eintrag frueher uebersehen.
+        assertTrue(beschriftungen.contains("Serienbrief an Mitglieder"),
+                "Eintraege mit fx:id vor dem text-Attribut werden nicht erfasst: " + beschriftungen);
         assertFalse(beschriftungen.contains("Buchungen"),
                 "Reiter sind keine Menuepunkte: " + beschriftungen);
     }

@@ -23,6 +23,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import de.foerderverein.kasse.app.AppContext;
+import de.foerderverein.kasse.domain.Dateiname;
 import de.foerderverein.kasse.domain.Briefvorlage;
 import de.foerderverein.kasse.domain.Mitglied;
 import de.foerderverein.kasse.service.SerienbriefService.SerienbriefMailEntwurf;
@@ -98,7 +99,7 @@ public class SerienbriefDialogController {
     private void erzeugeDruckdatei(Briefvorlage vorlage) {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Serienbrief speichern");
-        fileChooser.setInitialFileName(vorlage.getName().replaceAll("[\\\\/:*?\"<>|]", "_") + ".docx");
+        fileChooser.setInitialFileName(Dateiname.sicher(vorlage.getName()) + ".docx");
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Word-Datei", "*.docx"));
         File datei = fileChooser.showSaveDialog(brieftextArea.getScene().getWindow());
         if (datei == null) {
@@ -107,7 +108,7 @@ public class SerienbriefDialogController {
         try {
             Path erzeugt = ctx.serienbriefService.erstelleSammeldruckDocx(vorlage, empfaenger, brieftextArea.getText(),
                     signaturNameField.getText(), signaturRolleField.getText(), datei.toPath());
-            oeffneDatei(erzeugt.toFile());
+            Dialoge.oeffneDatei(erzeugt.toFile());
             schliessen();
         } catch (IOException | RuntimeException e) {
             fehlerLabel.setText("Serienbrief konnte nicht erzeugt werden: " + e.getMessage());
@@ -166,17 +167,6 @@ public class SerienbriefDialogController {
         hinweis.showAndWait();
     }
 
-    /** Oeffnet die erzeugte Datei im Standardprogramm (Word/Pages) - schlaegt das fehl, ist das
-     * kein Fehler, die Datei liegt trotzdem am Zielort. */
-    private void oeffneDatei(File datei) {
-        try {
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(datei);
-            }
-        } catch (Exception e) {
-            // Bewusst ignoriert, siehe Methodenkommentar.
-        }
-    }
 
     @FXML
     private void onAbbrechen() {

@@ -46,7 +46,7 @@ public class CredentialStore {
         try (Keyring keyring = Keyring.create()) {
             keyring.setPassword(DOMAIN, account, wert);
         } catch (Exception e) {
-            throw new HbciException("Zugangsdaten konnten nicht im Schluesselbund gespeichert werden", e);
+            throw new HbciException("Zugangsdaten konnten nicht im Schlüsselbund gespeichert werden", e);
         }
     }
 
@@ -56,7 +56,7 @@ public class CredentialStore {
         } catch (PasswordAccessException e) {
             return Optional.empty();
         } catch (Exception e) {
-            throw new HbciException("Zugangsdaten konnten nicht aus dem Schluesselbund gelesen werden", e);
+            throw new HbciException("Zugangsdaten konnten nicht aus dem Schlüsselbund gelesen werden", e);
         }
     }
 
@@ -66,7 +66,7 @@ public class CredentialStore {
         } catch (PasswordAccessException e) {
             // Nichts zu loeschen.
         } catch (Exception e) {
-            throw new HbciException("Zugangsdaten konnten nicht geloescht werden", e);
+            throw new HbciException("Zugangsdaten konnten nicht gelöscht werden", e);
         }
     }
 

@@ -8,15 +8,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -29,12 +30,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.MouseButton;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import de.foerderverein.kasse.app.AppContext;
-import de.foerderverein.kasse.app.Views;
 import de.foerderverein.kasse.domain.Anrede;
 import de.foerderverein.kasse.domain.Datumstext;
 import de.foerderverein.kasse.domain.Mitglied;
@@ -71,10 +69,12 @@ public class MitgliederViewController {
     @FXML private TableColumn<Mitglied, Long> mandatsreferenzColumn;
     @FXML private TableColumn<Mitglied, String> sammellastschriftColumn;
     @FXML private TableColumn<Mitglied, String> notizColumn;
+    /** Gepflegt vom Auswahl-Listener; der MainController bindet den Menueeintrag daran. */
+    private final BooleanProperty serienbriefMoeglich = new SimpleBooleanProperty(false);
+
     @FXML private Button bearbeitenButton;
     @FXML private Button loeschenButton;
     @FXML private Button verlaufButton;
-    @FXML private Button serienbriefButton;
     @FXML private ToggleGroup filterGruppe;
     @FXML private ToggleButton filterAlleButton;
     @FXML private ToggleButton filterAktivButton;
@@ -154,7 +154,7 @@ public class MitgliederViewController {
             bearbeitenButton.setDisable(anzahl != 1);
             loeschenButton.setDisable(anzahl == 0);
             verlaufButton.setDisable(anzahl != 1);
-            serienbriefButton.setDisable(anzahl == 0);
+            serienbriefMoeglich.set(anzahl > 0);
             aktualisiereStatuszeile();
         });
         mitglieder.addListener((ListChangeListener<Mitglied>) change -> aktualisiereStatuszeile());
@@ -290,6 +290,11 @@ public class MitgliederViewController {
         lade();
     }
 
+    /** Eigentuemerfenster fuer die von hier geoeffneten Dialoge (siehe Dialoge.zeigeModal). */
+    private Window fenster() {
+        return mitgliederTable.getScene().getWindow();
+    }
+
     @FXML
     private void onVerlauf() {
         Mitglied ausgewaehlt = mitgliederTable.getSelectionModel().getSelectedItem();
@@ -297,65 +302,46 @@ public class MitgliederViewController {
             return;
         }
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/MitgliedVerlaufDialog.fxml");
-            Parent root = loader.load();
-            MitgliedVerlaufDialogController controller = loader.getController();
-            controller.setMitglied(ausgewaehlt);
-
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("Verlauf");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Dialoge.<MitgliedVerlaufDialogController>zeigeModal(
+                    "/de/foerderverein/kasse/ui/MitgliedVerlaufDialog.fxml", "Verlauf", fenster(),
+                    controller -> controller.setMitglied(ausgewaehlt));
         } catch (Exception e) {
-            zeigeFehler("Verlauf konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Verlauf konnte nicht geöffnet werden", e);
         }
     }
 
-    @FXML
-    private void onSerienbrief() {
+    /** Ob ein Serienbrief moeglich ist: nur mit mindestens einem ausgewaehlten Empfaenger.
+     * Der MainController bindet daran den Menueeintrag "Post - Serienbrief an Mitglieder..." -
+     * die Auswahl liegt hier, der Menueeintrag dort. */
+    ReadOnlyBooleanProperty serienbriefMoeglichProperty() {
+        return serienbriefMoeglich;
+    }
+
+    /** Serienbrief an die ausgewaehlten Mitglieder. Aufgerufen vom Hauptmenue (siehe
+     * MainController.onSerienbrief), nicht mehr von einem Knopf in der Werkzeugleiste. */
+    void serienbriefErzeugen() {
         List<Mitglied> ausgewaehlt = List.copyOf(mitgliederTable.getSelectionModel().getSelectedItems());
         if (ausgewaehlt.isEmpty()) {
             return;
         }
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/SerienbriefDialog.fxml");
-            Parent root = loader.load();
-            SerienbriefDialogController controller = loader.getController();
-            controller.setEmpfaenger(ausgewaehlt);
-
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("Serienbrief erzeugen");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Dialoge.<SerienbriefDialogController>zeigeModal(
+                    "/de/foerderverein/kasse/ui/SerienbriefDialog.fxml", "Serienbrief erzeugen", fenster(),
+                    controller -> controller.setEmpfaenger(ausgewaehlt));
         } catch (Exception e) {
-            zeigeFehler("Serienbrief konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Serienbrief konnte nicht geöffnet werden", e);
         }
     }
 
     private MitgliedDialogController oeffneDialog(Mitglied mitglied) {
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/MitgliedDialog.fxml");
-            Parent root = loader.load();
-            MitgliedDialogController controller = loader.getController();
-            controller.setDaten(mitglied);
-
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle(mitglied == null ? "Neues Mitglied" : "Mitglied bearbeiten");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
-            return controller;
+            return Dialoge.zeigeModal("/de/foerderverein/kasse/ui/MitgliedDialog.fxml",
+                    mitglied == null ? "Neues Mitglied" : "Mitglied bearbeiten", fenster(),
+                    (MitgliedDialogController controller) -> controller.setDaten(mitglied));
         } catch (Exception e) {
-            zeigeFehler("Mitgliedsdialog konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Mitgliedsdialog konnte nicht geöffnet werden", e);
             return null;
         }
     }
 
-    private void zeigeFehler(String kontext, Exception e) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, kontext + ":\n" + e.getMessage());
-        alert.setHeaderText("Fehler");
-        alert.showAndWait();
-    }
 }

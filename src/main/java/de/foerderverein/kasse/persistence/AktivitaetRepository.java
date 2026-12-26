@@ -30,7 +30,7 @@ public class AktivitaetRepository {
             }
             return result;
         } catch (SQLException e) {
-            throw new PersistenceException("Aktivitaeten konnten nicht geladen werden", e);
+            throw new PersistenceException("Aktivitäten konnten nicht geladen werden", e);
         }
     }
 
@@ -43,7 +43,7 @@ public class AktivitaetRepository {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw new PersistenceException("Aktivitaet konnte nicht geladen werden", e);
+            throw new PersistenceException("Aktivität konnte nicht geladen werden", e);
         }
     }
 
@@ -63,7 +63,7 @@ public class AktivitaetRepository {
             }
             return aktivitaet;
         } catch (SQLException e) {
-            throw new PersistenceException("Aktivitaet konnte nicht angelegt werden", e);
+            throw new PersistenceException("Aktivität konnte nicht angelegt werden", e);
         }
     }
 
@@ -76,7 +76,7 @@ public class AktivitaetRepository {
             ps.executeUpdate();
             return aktivitaet;
         } catch (SQLException e) {
-            throw new PersistenceException("Aktivitaet konnte nicht aktualisiert werden", e);
+            throw new PersistenceException("Aktivität konnte nicht aktualisiert werden", e);
         }
     }
 

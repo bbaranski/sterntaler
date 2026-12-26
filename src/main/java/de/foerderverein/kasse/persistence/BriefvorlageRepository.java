@@ -46,7 +46,7 @@ public class BriefvorlageRepository {
             ps.setLong(1, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new PersistenceException("Serienbriefvorlage konnte nicht geloescht werden", e);
+            throw new PersistenceException("Serienbriefvorlage konnte nicht gelöscht werden", e);
         }
     }
 

@@ -55,7 +55,7 @@ public class BelegService {
         String rechnungsnummer = buchung.getRechnungsnummer();
         if (rechnungsnummer == null || rechnungsnummer.isBlank()) {
             throw new IllegalStateException(
-                    "Fuer den Beleg-Upload muss zuerst eine Rechnungsnummer zur Buchung erfasst werden.");
+                    "Für den Beleg-Upload muss zuerst eine Rechnungsnummer zur Buchung erfasst werden.");
         }
         String dateityp = ermittleUndPruefeDateityp(datei);
         String geschaeftsjahr = geschaeftsjahrBezeichnung(buchung);
@@ -87,7 +87,7 @@ public class BelegService {
             try {
                 Files.deleteIfExists(belegeVerzeichnis.resolve(beleg.getSpeicherpfad()));
             } catch (IOException e) {
-                throw new UncheckedIOException("Beleg-Datei konnte nicht geloescht werden", e);
+                throw new UncheckedIOException("Beleg-Datei konnte nicht gelöscht werden", e);
             }
             repository.loescheByBuchungId(buchungId);
         });
@@ -106,9 +106,9 @@ public class BelegService {
     private void pruefeKeineKollisionMitAndererBuchung(String speicherpfad, long buchungId) {
         for (Beleg beleg : repository.findAll().values()) {
             if (speicherpfad.equals(beleg.getSpeicherpfad()) && beleg.getBuchungId() != buchungId) {
-                throw new IllegalStateException("Es existiert bereits ein Beleg mit demselben Geschaeftsjahr, "
+                throw new IllegalStateException("Es existiert bereits ein Beleg mit demselben Geschäftsjahr, "
                         + "derselben Rechnungsnummer und demselben Dateinamen zu einer anderen Buchung - bitte "
-                        + "die Rechnungsnummer pruefen.");
+                        + "die Rechnungsnummer prüfen.");
             }
         }
     }
@@ -118,7 +118,7 @@ public class BelegService {
         int punkt = name.lastIndexOf('.');
         String endung = punkt >= 0 ? name.substring(punkt + 1).toLowerCase(Locale.ROOT) : "";
         if (!endung.equals("pdf") && !endung.equals("jpg") && !endung.equals("jpeg")) {
-            throw new IllegalArgumentException("Nur PDF- oder JPG-Dateien koennen als Beleg hochgeladen werden.");
+            throw new IllegalArgumentException("Nur PDF- oder JPG-Dateien können als Beleg hochgeladen werden.");
         }
         return endung;
     }

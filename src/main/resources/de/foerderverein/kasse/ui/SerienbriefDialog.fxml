@@ -45,8 +45,8 @@
             <padding>
                 <Insets top="0" right="12" bottom="12" left="12" />
             </padding>
-            <Button text="Abbrechen" onAction="#onAbbrechen" />
-            <Button text="Erzeugen" onAction="#onErzeugen" defaultButton="true" />
+            <Button text="Abbrechen" onAction="#onAbbrechen" cancelButton="true" />
+            <Button text="Erzeugen…" onAction="#onErzeugen" defaultButton="true" />
         </HBox>
     </bottom>
 </BorderPane>

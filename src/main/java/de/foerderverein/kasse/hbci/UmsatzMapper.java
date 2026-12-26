@@ -58,7 +58,7 @@ class UmsatzMapper {
             byte[] bytes = digest.digest(basis.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(bytes);
         } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 nicht verfuegbar", e);
+            throw new IllegalStateException("SHA-256 nicht verfügbar", e);
         }
     }
 }

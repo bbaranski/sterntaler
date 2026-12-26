@@ -57,7 +57,7 @@
                 <Insets top="8" right="12" bottom="12" left="12" />
             </padding>
             <Label fx:id="statusLabel" HBox.hgrow="ALWAYS" />
-            <Button text="Schließen" onAction="#onSchliessen" />
+            <Button text="Schließen" onAction="#onSchliessen" cancelButton="true" />
             <Button fx:id="importierenButton" text="Importieren" onAction="#onImportieren" disable="true" defaultButton="true" />
         </HBox>
     </bottom>

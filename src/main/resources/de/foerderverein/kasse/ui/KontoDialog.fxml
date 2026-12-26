@@ -46,7 +46,7 @@
             <padding>
                 <Insets top="0" right="12" bottom="12" left="12" />
             </padding>
-            <Button text="Schließen" onAction="#onSchliessen" />
+            <Button text="Schließen" onAction="#onSchliessen" cancelButton="true" />
         </HBox>
     </bottom>
 </BorderPane>

@@ -22,8 +22,6 @@
                         <SeparatorMenuItem />
                         <MenuItem text="Kategorien…" onAction="#onKategorien" />
                         <MenuItem text="Aktivitäten/Veranstaltungen…" onAction="#onAktivitaeten" />
-                        <SeparatorMenuItem />
-                        <MenuItem text="Serienbriefvorlagen…" onAction="#onSerienbriefvorlagen" />
                     </items>
                 </Menu>
                 <Menu text="Berichte">
@@ -37,13 +35,20 @@
                         <MenuItem text="Einnahmen-Überschuss-Rechnung…" onAction="#onSteuerreport" />
                     </items>
                 </Menu>
-                <Menu text="Import">
+                <Menu text="Post">
                     <items>
-                        <MenuItem text="Mitgliederliste importieren…" onAction="#onMitgliederlisteImport" />
+                        <MenuItem fx:id="serienbriefMenuItem" text="Serienbrief an Mitglieder…"
+                                  onAction="#onSerienbrief" />
+                        <MenuItem fx:id="spendenbescheinigungMenuItem" text="Spendenbescheinigung zur Buchung…"
+                                  onAction="#onSpendenbescheinigung" />
+                        <SeparatorMenuItem />
+                        <MenuItem text="Serienbriefvorlagen…" onAction="#onSerienbriefvorlagen" />
                     </items>
                 </Menu>
-                <Menu text="Exporte">
+                <Menu text="Daten">
                     <items>
+                        <MenuItem text="Mitgliederliste importieren…" onAction="#onMitgliederlisteImport" />
+                        <SeparatorMenuItem />
                         <MenuItem text="Mitgliederliste exportieren…" onAction="#onMitgliederlisteExport" />
                         <MenuItem text="Kontobewegungen exportieren…" onAction="#onKontobewegungenExport" />
                         <SeparatorMenuItem />

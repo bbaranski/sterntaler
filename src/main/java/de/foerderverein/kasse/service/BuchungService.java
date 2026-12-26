@@ -113,8 +113,8 @@ public class BuchungService {
         geschaeftsjahrService.findeFuer(buchung, geschaeftsjahrService.findAll())
                 .filter(Geschaeftsjahr::isAbgeschlossen)
                 .ifPresent(jahr -> {
-                    throw new IllegalStateException("Das Geschaeftsjahr \"" + jahr.getBezeichnung()
-                            + "\" ist abgeschlossen und kann nicht mehr geaendert werden.");
+                    throw new IllegalStateException("Das Geschäftsjahr \"" + jahr.getBezeichnung()
+                            + "\" ist abgeschlossen und kann nicht mehr geändert werden.");
                 });
     }
 
@@ -154,7 +154,7 @@ public class BuchungService {
             Long andereGeschaeftsjahrId = geschaeftsjahrIdFuer(andere, geschaeftsjahre);
             if (Objects.equals(geschaeftsjahrId, andereGeschaeftsjahrId)) {
                 throw new IllegalStateException(
-                        "Die Rechnungsnummer \"" + rechnungsnummer + "\" ist in diesem Geschaeftsjahr bereits vergeben.");
+                        "Die Rechnungsnummer \"" + rechnungsnummer + "\" ist in diesem Geschäftsjahr bereits vergeben.");
             }
         }
     }

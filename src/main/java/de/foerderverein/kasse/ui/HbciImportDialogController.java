@@ -119,7 +119,7 @@ public class HbciImportDialogController {
         LocalDate bis = bisPicker.getValue();
         String pin = pinField.getText();
         if (von == null || bis == null || von.isAfter(bis)) {
-            fehlerLabel.setText("Bitte einen gueltigen Zeitraum waehlen");
+            fehlerLabel.setText("Bitte einen gültigen Zeitraum wählen");
             return;
         }
         if (pin == null || pin.isBlank()) {
@@ -144,7 +144,7 @@ public class HbciImportDialogController {
                 zeilen.add(new ImportZeile(v));
             }
             importierenButton.setDisable(zeilen.isEmpty());
-            statusLabel.setText(vorschlaege.size() + " Umsaetze abgerufen");
+            statusLabel.setText(vorschlaege.size() + " Umsätze abgerufen");
             speichereOderLoeschePin(pin);
         });
         task.setOnFailed(e -> {
@@ -173,7 +173,7 @@ public class HbciImportDialogController {
         Platform.runLater(() -> {
             TextInputDialog dialog = new TextInputDialog();
             dialog.setTitle("TAN erforderlich");
-            dialog.setHeaderText("Die Bank verlangt eine TAN-Bestaetigung");
+            dialog.setHeaderText("Die Bank verlangt eine TAN-Bestätigung");
             dialog.setContentText(hinweis != null ? hinweis : "Bitte TAN eingeben:");
             future.complete(dialog.showAndWait());
         });

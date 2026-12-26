@@ -42,7 +42,7 @@ public class BriefvorlageService {
         if (neueDocxDateiOderNull != null) {
             ladeDateiHoch(vorlage, neueDocxDateiOderNull);
         } else if (vorlage.getSpeicherpfad() == null) {
-            throw new IllegalArgumentException("Bitte zuerst eine Word-Datei (.docx) auswaehlen.");
+            throw new IllegalArgumentException("Bitte zuerst eine Word-Datei (.docx) auswählen.");
         }
         return repository.speichern(vorlage);
     }
@@ -109,7 +109,7 @@ public class BriefvorlageService {
         try {
             Files.deleteIfExists(pfadZuDatei(vorlage));
         } catch (IOException e) {
-            throw new UncheckedIOException("Vorlagen-Datei konnte nicht geloescht werden", e);
+            throw new UncheckedIOException("Vorlagen-Datei konnte nicht gelöscht werden", e);
         }
         repository.loeschen(vorlage.getId());
     }
@@ -119,7 +119,7 @@ public class BriefvorlageService {
         int punkt = name.lastIndexOf('.');
         String endung = punkt >= 0 ? name.substring(punkt + 1).toLowerCase(Locale.ROOT) : "";
         if (!endung.equals("docx")) {
-            throw new IllegalArgumentException("Nur Word-Dateien (.docx) koennen als Vorlage hochgeladen werden.");
+            throw new IllegalArgumentException("Nur Word-Dateien (.docx) können als Vorlage hochgeladen werden.");
         }
 
         String alterSpeicherpfad = vorlage.getSpeicherpfad();

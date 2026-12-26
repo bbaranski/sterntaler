@@ -12,29 +12,30 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ChoiceDialog;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextInputDialog;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import de.foerderverein.kasse.app.AppContext;
 import de.foerderverein.kasse.app.Programm;
-import de.foerderverein.kasse.app.Views;
+import de.foerderverein.kasse.domain.Dateiname;
 import de.foerderverein.kasse.domain.Geschaeftsjahr;
 import de.foerderverein.kasse.domain.Konto;
 import de.foerderverein.kasse.service.MitgliederImportErgebnis;
 
-/** Shell des Hauptfensters: Menueleiste (Einstellungen/Berichte/Exporte) und die beiden
+/** Shell des Hauptfensters: Menueleiste (Einstellungen/Berichte/Post/Daten/Hilfe) und die beiden
  * Hauptansichten (Tabs "Buchungen"/"Mitglieder") als eingebettete fx:include-Ansichten.
  * Die eigentliche Fachlogik lebt in BuchungenViewController und MitgliederViewController -
  * hier nur Menue-Handler und die Koordination zwischen ihnen. */
@@ -46,6 +47,8 @@ public class MainController {
     private final AppContext ctx;
 
     @FXML private TabPane tabPane;
+    @FXML private MenuItem serienbriefMenuItem;
+    @FXML private MenuItem spendenbescheinigungMenuItem;
     @FXML private BuchungenViewController buchungenViewController;
     @FXML private MitgliederViewController mitgliederViewController;
 
@@ -63,35 +66,67 @@ public class MainController {
                 buchungenViewController.ladeGeschaeftsjahrDaten();
             }
         });
+        verdrahtePostMenue();
+    }
+
+    /** Die beiden oberen Eintraege im Menue "Post" wirken auf die Auswahl in einer der beiden
+     * Hauptansichten - genau wie frueher die Knoepfe in deren Werkzeugleisten. Sie sind daher nur
+     * waehlbar, wenn der zugehoerige Reiter offen ist und dort das Passende markiert ist.
+     * Gebunden statt beim Aufklappen gesetzt, weil die Menueleiste unter macOS nativ laeuft
+     * (useSystemMenuBar) und dabei kein zuverlaessiges Ereignis zum Oeffnen liefert. */
+    private void verdrahtePostMenue() {
+        serienbriefMenuItem.disableProperty().bind(
+                reiterOffen("Mitglieder").not()
+                        .or(mitgliederViewController.serienbriefMoeglichProperty().not()));
+        spendenbescheinigungMenuItem.disableProperty().bind(
+                reiterOffen("Buchungen").not()
+                        .or(buchungenViewController.spendenbescheinigungMoeglichProperty().not()));
+    }
+
+    /** Ob der Reiter mit dieser Beschriftung gerade im Vordergrund steht. */
+    private BooleanBinding reiterOffen(String beschriftung) {
+        return Bindings.createBooleanBinding(
+                () -> {
+                    var reiter = tabPane.getSelectionModel().getSelectedItem();
+                    return reiter != null && beschriftung.equals(reiter.getText());
+                },
+                tabPane.getSelectionModel().selectedItemProperty());
+    }
+
+    /** Serienbrief an die im Reiter "Mitglieder" ausgewaehlten Empfaenger. */
+    @FXML
+    private void onSerienbrief() {
+        mitgliederViewController.serienbriefErzeugen();
+    }
+
+    /** Zuwendungsbestaetigung zur im Reiter "Buchungen" ausgewaehlten Einzahlung. */
+    @FXML
+    private void onSpendenbescheinigung() {
+        buchungenViewController.spendenbescheinigungErstellen();
+    }
+
+    /** Das Hauptfenster - Eigentuemer aller von hier geoeffneten Dialoge (siehe
+     * Dialoge.zeigeModal). Ueber den TabPane zu holen, weil der Controller selbst keine
+     * Stage-Referenz bekommt. */
+    private Window fenster() {
+        return tabPane.getScene().getWindow();
     }
 
     @FXML
     private void onVereinsdaten() {
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/VereinDialog.fxml");
-            Parent root = loader.load();
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("Vereinsdaten");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Dialoge.zeigeModal("/de/foerderverein/kasse/ui/VereinDialog.fxml", "Vereinsdaten", fenster());
         } catch (Exception e) {
-            zeigeFehler("Vereinsdaten konnten nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Vereinsdaten konnten nicht geöffnet werden", e);
         }
     }
 
     @FXML
     private void onKategorien() {
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/KategorieDialog.fxml");
-            Parent root = loader.load();
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("Kategorien verwalten");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Dialoge.zeigeModal("/de/foerderverein/kasse/ui/KategorieDialog.fxml", "Kategorien verwalten", fenster());
         } catch (Exception e) {
-            zeigeFehler("Kategorienverwaltung konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Kategorienverwaltung konnte nicht geöffnet werden", e);
         } finally {
             buchungenViewController.ladeStammdaten();
         }
@@ -100,15 +135,9 @@ public class MainController {
     @FXML
     private void onKontoEinstellungen() {
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/KontoDialog.fxml");
-            Parent root = loader.load();
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("Konto-Einstellungen");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Dialoge.zeigeModal("/de/foerderverein/kasse/ui/KontoDialog.fxml", "Konto-Einstellungen", fenster());
         } catch (Exception e) {
-            zeigeFehler("Konto-Einstellungen konnten nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Konto-Einstellungen konnten nicht geöffnet werden", e);
         } finally {
             buchungenViewController.ladeStammdaten();
         }
@@ -117,15 +146,9 @@ public class MainController {
     @FXML
     private void onGeschaeftsjahre() {
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/GeschaeftsjahrDialog.fxml");
-            Parent root = loader.load();
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("Geschäftsjahre verwalten");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Dialoge.zeigeModal("/de/foerderverein/kasse/ui/GeschaeftsjahrDialog.fxml", "Geschäftsjahre verwalten", fenster());
         } catch (Exception e) {
-            zeigeFehler("Geschäftsjahr-Verwaltung konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Geschäftsjahr-Verwaltung konnte nicht geöffnet werden", e);
         } finally {
             buchungenViewController.ladeGeschaeftsjahrDaten();
         }
@@ -134,15 +157,9 @@ public class MainController {
     @FXML
     private void onAktivitaeten() {
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/AktivitaetDialog.fxml");
-            Parent root = loader.load();
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("Aktivitäten/Veranstaltungen verwalten");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Dialoge.zeigeModal("/de/foerderverein/kasse/ui/AktivitaetDialog.fxml", "Aktivitäten/Veranstaltungen verwalten", fenster());
         } catch (Exception e) {
-            zeigeFehler("Aktivitätenverwaltung konnte nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Aktivitätenverwaltung konnte nicht geöffnet werden", e);
         } finally {
             buchungenViewController.ladeStammdaten();
         }
@@ -151,31 +168,25 @@ public class MainController {
     @FXML
     private void onSerienbriefvorlagen() {
         try {
-            FXMLLoader loader = Views.loader("/de/foerderverein/kasse/ui/BriefvorlageDialog.fxml");
-            Parent root = loader.load();
-            Stage stage = new Stage();
-            stage.initModality(Modality.WINDOW_MODAL);
-            stage.setTitle("Serienbriefvorlagen verwalten");
-            stage.setScene(Views.scene(root));
-            stage.showAndWait();
+            Dialoge.zeigeModal("/de/foerderverein/kasse/ui/BriefvorlageDialog.fxml", "Serienbriefvorlagen verwalten", fenster());
         } catch (Exception e) {
-            zeigeFehler("Serienbriefvorlagen konnten nicht geoeffnet werden", e);
+            Dialoge.zeigeFehler("Serienbriefvorlagen konnten nicht geöffnet werden", e);
         }
     }
 
     @FXML
     private void onKassenbericht() {
         waehleKontoUndJahr("Kassenbericht", (konto, jahr) -> {
-            String dateiname = jahr.getBezeichnung().replaceAll("[\\\\/:*?\"<>|]", "_");
+            String dateiname = Dateiname.sicher(jahr.getBezeichnung());
             File datei = waehleZieldatei("Kassenbericht speichern", "Kassenbericht-" + dateiname + ".pdf");
             if (datei == null) {
                 return;
             }
             try {
                 ctx.berichtService.erstelleKassenbericht(datei.toPath(), konto, jahr);
-                oeffneDatei(datei);
+                Dialoge.oeffneDatei(datei);
             } catch (IOException e) {
-                zeigeFehler("Kassenbericht konnte nicht erstellt werden", e);
+                Dialoge.zeigeFehler("Kassenbericht konnte nicht erstellt werden", e);
             }
         });
     }
@@ -186,7 +197,7 @@ public class MainController {
     @FXML
     private void onBuchungsjournal() {
         waehleKontoUndJahr("Kassenprüfbericht", (konto, jahr) -> {
-            String dateiname = jahr.getBezeichnung().replaceAll("[\\\\/:*?\"<>|]", "_");
+            String dateiname = Dateiname.sicher(jahr.getBezeichnung());
             File datei = waehleZieldatei("Kassenprüfbericht speichern",
                     "Kassenprüfbericht-" + dateiname + ".pdf");
             if (datei == null) {
@@ -194,9 +205,9 @@ public class MainController {
             }
             try {
                 ctx.berichtService.erstelleBuchungsjournal(datei.toPath(), konto, jahr);
-                oeffneDatei(datei);
+                Dialoge.oeffneDatei(datei);
             } catch (IOException e) {
-                zeigeFehler("Kassenprüfbericht konnte nicht erstellt werden", e);
+                Dialoge.zeigeFehler("Kassenprüfbericht konnte nicht erstellt werden", e);
             }
         });
     }
@@ -275,7 +286,7 @@ public class MainController {
         Konto konto = konten.get(0);
         if (konten.size() > 1) {
             ChoiceDialog<Konto> kontoAuswahl = new ChoiceDialog<>(konto, konten);
-            kontoAuswahl.setHeaderText("Fuer welches Konto soll die Einnahmen-Überschuss-Rechnung erstellt werden?");
+            kontoAuswahl.setHeaderText("Für welches Konto soll die Einnahmen-Überschuss-Rechnung erstellt werden?");
             Optional<Konto> gewaehlt = kontoAuswahl.showAndWait();
             if (gewaehlt.isEmpty()) {
                 return;
@@ -316,9 +327,9 @@ public class MainController {
 
         try {
             ctx.berichtService.erstelleSteuerreport(datei.toPath(), konto, jahr);
-            oeffneDatei(datei);
+            Dialoge.oeffneDatei(datei);
         } catch (IOException e) {
-            zeigeFehler("Einnahmen-Überschuss-Rechnung konnte nicht erstellt werden", e);
+            Dialoge.zeigeFehler("Einnahmen-Überschuss-Rechnung konnte nicht erstellt werden", e);
         }
     }
 
@@ -335,10 +346,10 @@ public class MainController {
 
         try {
             Path ziel = datei.toPath();
-            ctx.berichtService.exportiereMitgliederliste(ziel);
-            oeffneDatei(datei);
+            ctx.mitgliederlisteService.exportiereMitgliederliste(ziel);
+            Dialoge.oeffneDatei(datei);
         } catch (IOException e) {
-            zeigeFehler("Mitgliederliste konnte nicht exportiert werden", e);
+            Dialoge.zeigeFehler("Mitgliederliste konnte nicht exportiert werden", e);
         }
     }
 
@@ -377,7 +388,7 @@ public class MainController {
         // Wie bei den Berichten: die Bezeichnung kann alles enthalten, was der Nutzer eingetippt
         // hat - fuer einen Dateinamen muessen die verbotenen Zeichen weichen.
         String vorschlag = gewaehlt.jahr() == null ? "Kontobewegungen.xlsx"
-                : "Kontobewegungen-" + gewaehlt.jahr().getBezeichnung().replaceAll("[\\\\/:*?\"<>|]", "_") + ".xlsx";
+                : "Kontobewegungen-" + Dateiname.sicher(gewaehlt.jahr().getBezeichnung()) + ".xlsx";
 
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Kontobewegungen speichern");
@@ -396,9 +407,9 @@ public class MainController {
                 ctx.kontobewegungenExportService.exportiereBuchungenEinesGeschaeftsjahresAlsExcel(ziel,
                         gewaehlt.jahr());
             }
-            oeffneDatei(datei);
+            Dialoge.oeffneDatei(datei);
         } catch (IOException e) {
-            zeigeFehler("Kontobewegungen konnten nicht exportiert werden", e);
+            Dialoge.zeigeFehler("Kontobewegungen konnten nicht exportiert werden", e);
         }
     }
 
@@ -413,9 +424,9 @@ public class MainController {
 
         try {
             Path erstellt = ctx.sicherheitskopieService.erstelleSicherheitskopie(ordner.toPath());
-            oeffneDatei(erstellt.toFile());
+            Dialoge.oeffneDatei(erstellt.toFile());
         } catch (IOException e) {
-            zeigeFehler("Sicherheitskopie konnte nicht erstellt werden", e);
+            Dialoge.zeigeFehler("Sicherheitskopie konnte nicht erstellt werden", e);
         }
     }
 
@@ -430,7 +441,7 @@ public class MainController {
         }
         Geschaeftsjahr jahr = gewaehltesJahr.get();
 
-        String dateiname = jahr.getBezeichnung().replaceAll("[\\\\/:*?\"<>|]", "_");
+        String dateiname = Dateiname.sicher(jahr.getBezeichnung());
         File datei = waehleZieldatei("Mitgliederentwicklung speichern",
                 "Mitgliederentwicklung-" + dateiname + ".pdf");
         if (datei == null) {
@@ -439,9 +450,9 @@ public class MainController {
 
         try {
             ctx.berichtService.erstelleMitgliederbericht(datei.toPath(), jahr);
-            oeffneDatei(datei);
+            Dialoge.oeffneDatei(datei);
         } catch (IOException e) {
-            zeigeFehler("Mitgliederentwicklung konnte nicht erstellt werden", e);
+            Dialoge.zeigeFehler("Mitgliederentwicklung konnte nicht erstellt werden", e);
         }
     }
 
@@ -460,9 +471,9 @@ public class MainController {
 
         try {
             ctx.berichtService.erstelleMitgliederuebersicht(datei.toPath());
-            oeffneDatei(datei);
+            Dialoge.oeffneDatei(datei);
         } catch (IOException e) {
-            zeigeFehler("Mitgliederübersicht konnte nicht erstellt werden", e);
+            Dialoge.zeigeFehler("Mitgliederübersicht konnte nicht erstellt werden", e);
         }
     }
 
@@ -477,7 +488,7 @@ public class MainController {
         }
 
         try {
-            MitgliederImportErgebnis ergebnis = ctx.berichtService.importiereMitgliederliste(datei.toPath());
+            MitgliederImportErgebnis ergebnis = ctx.mitgliederlisteService.importiereMitgliederliste(datei.toPath());
             if (!ergebnis.fehler().isEmpty()) {
                 // Es wurde nichts geschrieben, die Tabellen muessen also nicht neu geladen werden.
                 zeigeImportFehler(ergebnis.fehler());
@@ -491,7 +502,7 @@ public class MainController {
             hinweis.setHeaderText("Mitgliederliste importiert");
             hinweis.showAndWait();
         } catch (IOException e) {
-            zeigeFehler("Mitgliederliste konnte nicht importiert werden", e);
+            Dialoge.zeigeFehler("Mitgliederliste konnte nicht importiert werden", e);
         }
     }
 
@@ -575,25 +586,11 @@ public class MainController {
             Path ziel = Files.createTempFile(praefix, endung);
             Files.copy(quelle, ziel, StandardCopyOption.REPLACE_EXISTING);
             ziel.toFile().deleteOnExit();
-            oeffneDatei(ziel.toFile());
+            Dialoge.oeffneDatei(ziel.toFile());
         } catch (IOException e) {
-            zeigeFehler("Datei konnte nicht geöffnet werden", e);
+            Dialoge.zeigeFehler("Datei konnte nicht geöffnet werden", e);
         }
     }
 
-    private void oeffneDatei(File datei) {
-        try {
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(datei);
-            }
-        } catch (Exception e) {
-            // Bewusst ignoriert, siehe Methodenkommentar.
-        }
-    }
 
-    private void zeigeFehler(String kontext, Exception e) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, kontext + ":\n" + e.getMessage());
-        alert.setHeaderText("Fehler");
-        alert.showAndWait();
-    }
 }
