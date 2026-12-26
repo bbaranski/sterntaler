@@ -24,12 +24,13 @@
             <Button fx:id="loeschenButton" text="Löschen" onAction="#onLoeschen" disable="true" />
             <Button fx:id="verlaufButton" text="Verlauf…" onAction="#onVerlauf" disable="true" />
             <Separator orientation="VERTICAL" />
-            <ToggleButton fx:id="filterAlleButton" text="Alle" selected="true">
+            <ToggleButton fx:id="filterAlleButton" text="Alle">
                 <toggleGroup>
                     <ToggleGroup fx:id="filterGruppe" />
                 </toggleGroup>
             </ToggleButton>
-            <ToggleButton fx:id="filterAktivButton" text="Aktive" toggleGroup="$filterGruppe" />
+            <ToggleButton fx:id="filterAktivButton" text="Aktive" toggleGroup="$filterGruppe"
+                          selected="true" />
             <ToggleButton fx:id="filterInaktivButton" text="Inaktive" toggleGroup="$filterGruppe" />
             <Separator orientation="VERTICAL" />
             <Button text="Spalten…" onAction="#onSpalten" />
