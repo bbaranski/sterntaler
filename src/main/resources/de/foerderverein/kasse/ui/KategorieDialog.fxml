@@ -12,17 +12,18 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" prefWidth="600" prefHeight="460"
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" prefWidth="720" prefHeight="480"
             fx:controller="de.foerderverein.kasse.ui.KategorieDialogController">
     <center>
         <HBox spacing="12">
             <padding>
                 <Insets top="12" right="12" bottom="12" left="12" />
             </padding>
-            <TableView fx:id="kategorienTable" prefWidth="340" HBox.hgrow="ALWAYS">
+            <TableView fx:id="kategorienTable" prefWidth="460" HBox.hgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="nameColumn" text="Name" prefWidth="160" />
-                    <TableColumn fx:id="bereichColumn" text="Bereich" prefWidth="220" />
+                    <TableColumn fx:id="nameColumn" text="Name" prefWidth="150" />
+                    <TableColumn fx:id="bereichColumn" text="Bereich" prefWidth="200" />
+                    <TableColumn fx:id="rechnungsnachweisColumn" text="Rechnungsnachweis" prefWidth="140" />
                 </columns>
             </TableView>
             <VBox spacing="8" prefWidth="200">
@@ -31,6 +32,9 @@
                 <Label text="Bereich" />
                 <ComboBox fx:id="bereichCombo" maxWidth="Infinity" />
                 <CheckBox fx:id="aktivCheck" text="Aktiv" />
+                <CheckBox fx:id="rechnungsnachweisCheck" text="Rechnungsnachweis" wrapText="true" />
+                <Label text="Bei Ausgaben in dieser Kategorie eine fehlende Rechnungsnummer anmahnen."
+                       wrapText="true" styleClass="hinweis-label" />
                 <Button text="Neu" onAction="#onNeu" maxWidth="Infinity" />
                 <Button text="Speichern" onAction="#onSpeichern" maxWidth="Infinity" defaultButton="true" />
                 <Label fx:id="fehlerLabel" styleClass="fehler-label" wrapText="true" />

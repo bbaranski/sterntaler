@@ -11,7 +11,7 @@ class BuchungTest {
 
     @Test
     void ausgabeMitGegenkontoOhneRechnungsnummerFehlt() {
-        assertTrue(ausgabeMitGegenkonto().fehlendeRechnungsnummer());
+        assertTrue(ausgabeMitGegenkonto().fehlendeRechnungsnummer(null));
     }
 
     @Test
@@ -19,7 +19,7 @@ class BuchungTest {
         Buchung b = ausgabeMitGegenkonto();
         b.setRechnungsnummer("2026-017");
 
-        assertFalse(b.fehlendeRechnungsnummer());
+        assertFalse(b.fehlendeRechnungsnummer(null));
     }
 
     /** Leerzeichen sind keine Angabe - sonst liesse sich die Markierung durch ein Blank umgehen. */
@@ -28,7 +28,7 @@ class BuchungTest {
         Buchung b = ausgabeMitGegenkonto();
         b.setRechnungsnummer("   ");
 
-        assertTrue(b.fehlendeRechnungsnummer());
+        assertTrue(b.fehlendeRechnungsnummer(null));
     }
 
     @Test
@@ -36,7 +36,7 @@ class BuchungTest {
         Buchung b = ausgabeMitGegenkonto();
         b.setBetragEuro(new BigDecimal("25.00"));
 
-        assertFalse(b.fehlendeRechnungsnummer());
+        assertFalse(b.fehlendeRechnungsnummer(null));
     }
 
     @Test
@@ -44,42 +44,50 @@ class BuchungTest {
         Buchung b = ausgabeMitGegenkonto();
         b.setBetragCent(0);
 
-        assertFalse(b.fehlendeRechnungsnummer());
+        assertFalse(b.fehlendeRechnungsnummer(null));
     }
 
+    /** Das Gegenkonto spielt keine Rolle mehr. Frueher waren Zahlungen ohne Gegenpartei
+     * ausgenommen, was Bankgebuehren betraf - die blieben dadurch ungefaerbt, obwohl ihre
+     * Kategorie einen Nachweis verlangte. Darueber entscheidet jetzt allein die Kategorie. */
     @Test
-    void ausgabeOhneGegenkontoWirdNichtGeprueft() {
+    void ausgabeOhneGegenkontoWirdEbenfallsGeprueft() {
         Buchung b = ausgabeMitGegenkonto();
         b.setGegenkontoName(null);
         b.setGegenkontoIban(null);
 
-        assertFalse(b.fehlendeRechnungsnummer());
+        assertTrue(b.fehlendeRechnungsnummer(null));
     }
 
-    /** Beim Import liefert die Bank nicht immer beide Felder - eines genuegt als Gegenkonto. */
+    /** Der Fall aus der Praxis: Kontofuehrungsgebuehren bucht die Bank ohne Gegenpartei. */
     @Test
-    void alleinDieIbanGenuegtAlsGegenkonto() {
-        Buchung b = ausgabeMitGegenkonto();
-        b.setGegenkontoName(null);
+    void bankgebuehrOhneGegenparteiWirdAngemahnt() {
+        Buchung b = new Buchung();
+        b.setBetragEuro(new BigDecimal("-4.90"));
+        b.setVerwendungszweck("Kontoführungsentgelt");
 
-        assertTrue(b.fehlendeRechnungsnummer());
+        assertTrue(b.fehlendeRechnungsnummer(kategorie(true)),
+                "Eine Gebuehr in einer nachweispflichtigen Kategorie muss angemahnt werden");
+    }
+
+    /** ... und bleibt ungefaerbt, sobald ihre Kategorie keinen Nachweis verlangt - dort und nur
+     * dort wird das jetzt entschieden. */
+    @Test
+    void bankgebuehrBleibtUngefaerbtWennDieKategorieKeinenNachweisVerlangt() {
+        Buchung b = new Buchung();
+        b.setBetragEuro(new BigDecimal("-4.90"));
+        b.setVerwendungszweck("Kontoführungsentgelt");
+
+        assertFalse(b.fehlendeRechnungsnummer(kategorie(false)));
     }
 
     @Test
-    void alleinDerNameGenuegtAlsGegenkonto() {
-        Buchung b = ausgabeMitGegenkonto();
-        b.setGegenkontoIban(null);
-
-        assertTrue(b.fehlendeRechnungsnummer());
-    }
-
-    @Test
-    void leeresGegenkontoFeldGiltNichtAlsGegenkonto() {
+    void leeresGegenkontoFeldAendertNichts() {
         Buchung b = ausgabeMitGegenkonto();
         b.setGegenkontoName("  ");
         b.setGegenkontoIban("");
 
-        assertFalse(b.fehlendeRechnungsnummer());
+        assertTrue(b.fehlendeRechnungsnummer(null));
     }
 
     /** Stornierte Buchungen sind nicht mehr aenderbar - die Angabe liesse sich nicht nachtragen. */
@@ -88,7 +96,52 @@ class BuchungTest {
         Buchung b = ausgabeMitGegenkonto();
         b.setStorniert(true);
 
-        assertFalse(b.fehlendeRechnungsnummer());
+        assertFalse(b.fehlendeRechnungsnummer(null));
+    }
+
+    /** Verlangt die Kategorie keinen Rechnungsnachweis, wird nichts angemahnt - obwohl alle
+     * uebrigen Bedingungen zutreffen. Welche Kategorie das ist, entscheidet allein diese
+     * Einstellung; am Namen haengt nichts mehr. */
+    @Test
+    void ausgabeInKategorieOhneNachweispflichtWirdNichtGeprueft() {
+        assertFalse(ausgabeMitGegenkonto().fehlendeRechnungsnummer(kategorie(false)));
+    }
+
+    @Test
+    void ausgabeInKategorieMitNachweispflichtWirdGeprueft() {
+        assertTrue(ausgabeMitGegenkonto().fehlendeRechnungsnummer(kategorie(true)));
+    }
+
+    /** Der Name der Kategorie spielt keine Rolle mehr - auch nicht der, der frueher fest
+     * verdrahtet ausgenommen war. */
+    @Test
+    void derNameDerKategorieAendertNichts() {
+        Kategorie mitNachweis = kategorie(true);
+        mitNachweis.setName("Mitgliedsbeiträge");
+
+        assertTrue(ausgabeMitGegenkonto().fehlendeRechnungsnummer(mitNachweis));
+    }
+
+    /** Eine neu angelegte Kategorie verlangt den Nachweis, solange niemand es abwaehlt. */
+    @Test
+    void neueKategorieVerlangtDenNachweis() {
+        assertTrue(new Kategorie().isRechnungsnachweisErforderlich());
+    }
+
+    /** Die Einstellung hebelt die uebrigen Bedingungen nicht aus: Eine erfasste Rechnungsnummer
+     * bleibt auch ohne Nachweispflicht unbeanstandet. */
+    @Test
+    void kategorieOhneNachweispflichtMitRechnungsnummerBleibtUnbeanstandet() {
+        Buchung b = ausgabeMitGegenkonto();
+        b.setRechnungsnummer("2026-017");
+
+        assertFalse(b.fehlendeRechnungsnummer(kategorie(false)));
+    }
+
+    private Kategorie kategorie(boolean rechnungsnachweisErforderlich) {
+        Kategorie k = new Kategorie();
+        k.setRechnungsnachweisErforderlich(rechnungsnachweisErforderlich);
+        return k;
     }
 
     private Buchung ausgabeMitGegenkonto() {

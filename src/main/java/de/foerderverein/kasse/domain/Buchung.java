@@ -210,21 +210,36 @@ public class Buchung {
     }
 
     /** Ob die nach aussen gehende Zahlung eine Rechnungsnummer tragen muesste, diese aber fehlt -
-     * die Tabelle markiert solche Zellen (siehe BuchungenViewController). Bewusst eingegrenzt:
+     * die Tabelle markiert solche Zellen (siehe BuchungenViewController).
+     *
+     * <p>Ob ein Nachweis verlangt wird, entscheidet allein die Einstellung der Kategorie
+     * ({@link Kategorie#isRechnungsnachweisErforderlich()}). Im Code steht dazu keine fachliche
+     * Ausnahme mehr: Fruehere Sonderregeln - etwa dass Zahlungen ohne Gegenpartei wie Gebuehren
+     * und Zinsen uebergangen wurden - sind entfallen, weil sie sich ueber die Kategorie
+     * abbilden lassen und sonst stillschweigend gegen deren Einstellung wirken wuerden.
+     *
+     * <p>Die beiden verbleibenden Bedingungen beschreiben nicht, ob ein Nachweis noetig ist,
+     * sondern ob hier ueberhaupt einer nachgetragen werden kann:
      * <ul>
-     * <li>nur Ausgaben (negativer Betrag) - Einnahmen brauchen keinen Eingangsbeleg,</li>
-     * <li>nur mit Gegenkonto - Gebuehren und Zinsen kommen ohne Gegenpartei und sind ausgenommen,
-     *     als Gegenkonto zaehlt Name <em>oder</em> IBAN, da die Bank beim Import nicht immer
-     *     beides liefert,</li>
-     * <li>nicht fuer stornierte Buchungen - die sind nicht mehr aenderbar, die Angabe liesse
-     *     sich dort also gar nicht nachtragen.</li>
+     * <li>nur Ausgaben (negativer Betrag) - die Einstellung gilt ausdruecklich nur dafuer,</li>
+     * <li>nicht fuer stornierte Buchungen - die sind gesperrt, eine Rechnungsnummer liesse sich
+     *     dort gar nicht mehr eintragen.</li>
      * </ul>
+     *
+     * @param kategorie die Kategorie dieser Buchung, oder {@code null}, wenn keine zugeordnet
+     *     ist - die Buchung kennt nur deren Id, die Kategorie selbst muss der Aufrufer beisteuern
      */
-    public boolean fehlendeRechnungsnummer() {
+    public boolean fehlendeRechnungsnummer(Kategorie kategorie) {
         return betragCent < 0
                 && !storniert
-                && (gefuellt(gegenkontoName) || gefuellt(gegenkontoIban))
-                && !gefuellt(rechnungsnummer);
+                && !gefuellt(rechnungsnummer)
+                && erfordertRechnungsnachweis(kategorie);
+    }
+
+    /** Ohne zugeordnete Kategorie bleibt es beim Nachweis: Eine Ausgabe ohne Zuordnung ist eher
+     * unvollstaendig erfasst als bewusst ausgenommen. */
+    private static boolean erfordertRechnungsnachweis(Kategorie kategorie) {
+        return kategorie == null || kategorie.isRechnungsnachweisErforderlich();
     }
 
     private static boolean gefuellt(String wert) {

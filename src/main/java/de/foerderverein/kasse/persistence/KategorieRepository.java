@@ -66,8 +66,8 @@ public class KategorieRepository {
 
     private Kategorie insert(Kategorie kategorie) {
         String sql = """
-                INSERT INTO kategorie (name, bereich, aktiv)
-                VALUES (?, ?, ?)
+                INSERT INTO kategorie (name, bereich, aktiv, rechnungsnachweis_erforderlich)
+                VALUES (?, ?, ?, ?)
                 """;
         try (Connection c = database.connection();
              PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -85,13 +85,14 @@ public class KategorieRepository {
 
     private Kategorie update(Kategorie kategorie) {
         String sql = """
-                UPDATE kategorie SET name = ?, bereich = ?, aktiv = ?
+                UPDATE kategorie SET name = ?, bereich = ?, aktiv = ?,
+                                    rechnungsnachweis_erforderlich = ?
                 WHERE id = ?
                 """;
         try (Connection c = database.connection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             bind(ps, kategorie);
-            ps.setLong(4, kategorie.getId());
+            ps.setLong(5, kategorie.getId());
             ps.executeUpdate();
             return kategorie;
         } catch (SQLException e) {
@@ -103,6 +104,7 @@ public class KategorieRepository {
         ps.setString(1, kategorie.getName());
         ps.setString(2, kategorie.getBereich().name());
         ps.setInt(3, kategorie.isAktiv() ? 1 : 0);
+        ps.setInt(4, kategorie.isRechnungsnachweisErforderlich() ? 1 : 0);
     }
 
     private Kategorie map(ResultSet rs) throws SQLException {
@@ -111,6 +113,7 @@ public class KategorieRepository {
         kategorie.setName(rs.getString("name"));
         kategorie.setBereich(Bereich.valueOf(rs.getString("bereich")));
         kategorie.setAktiv(rs.getInt("aktiv") == 1);
+        kategorie.setRechnungsnachweisErforderlich(rs.getInt("rechnungsnachweis_erforderlich") == 1);
         return kategorie;
     }
 }

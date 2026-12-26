@@ -552,7 +552,8 @@ public class BuchungenViewController {
                 // getTableRow() ist beim ersten Aufbau kurzzeitig null, daher die Pruefung.
                 Buchung buchung = empty || getTableRow() == null ? null : getTableRow().getItem();
                 pseudoClassStateChanged(RECHNUNGSNUMMER_FEHLT,
-                        buchung != null && buchung.fehlendeRechnungsnummer());
+                        buchung != null && buchung.fehlendeRechnungsnummer(
+                                kategorienById.get(buchung.getKategorieId())));
             }
         };
     }

@@ -100,13 +100,15 @@ Apple hat diesen Weg mit macOS 15 entfernt.)
 
 Beim Start fragt das Programm als Erstes, mit welcher Datenbankdatei es arbeiten soll. Erst danach öffnet sich das Hauptfenster.
 
-Im Fenster „Datenbank wählen" steht der Pfad der zuletzt benutzten Datei. Sie haben drei Möglichkeiten:
+Im Fenster „Datenbank wählen" steht oben eine Auswahlliste mit den **zehn zuletzt benutzten Datenbanken**, die jüngste zuoberst und beim Öffnen des Fensters bereits ausgewählt. Arbeiten Sie mit mehreren Kassen — etwa der laufenden und der eines früheren Jahres —, wechseln Sie hier zwischen ihnen, ohne den Pfad zu suchen. Fahren Sie mit der Maus über einen Eintrag, zeigt das Programm den vollständigen Pfad an.
 
-1. **Starten** — öffnet die angezeigte Datei. Das ist der Normalfall; der Pfad ist beim nächsten Mal schon wieder eingetragen.
-2. **Öffnen…** — eine andere vorhandene Datei auswählen, etwa die Kasse eines früheren Jahres oder eine zurückgespielte Sicherung.
-3. **Neue Datenbank…** — legt eine leere Kasse an. Das brauchen Sie genau einmal, beim allerersten Mal.
+Darunter stehen drei Schaltflächen:
 
-„Beenden" schließt das Programm, ohne etwas zu öffnen.
+1. **Öffnen…** — eine andere vorhandene Datei auswählen, etwa eine zurückgespielte Sicherung. Sie steht danach oben in der Liste.
+2. **Neue Datenbank…** — legt eine leere Kasse an. Das brauchen Sie genau einmal, beim allerersten Mal.
+3. **Starten** — öffnet die ausgewählte Datei. Das ist der Normalfall, und weil die Eingabetaste diese Schaltfläche auslöst, genügt beim gewohnten Start ein Tastendruck.
+
+Um das Programm zu schließen, ohne eine Kasse zu öffnen, schließen Sie das Fenster.
 
 **Wo Ihre Daten liegen**
 
@@ -145,6 +147,8 @@ Solange kein Konto angelegt ist, weist die Buchungsansicht beim Öffnen darauf h
 Der Startsaldo ist die wichtigste Zahl: Auf ihm bauen das laufende Saldo in der Tabelle und der Endsaldo jedes Berichts auf. Er ist der Endsaldo des Vorjahres. Beim allerersten Geschäftsjahr nehmen Sie den Kontostand laut Kontoauszug am Starttag.
 
 **4. Kategorien** — wofür Geld geflossen ist: Mitgliedsbeiträge, Geldspenden, Anschaffungen für die Schule und so weiter. Eine Reihe üblicher Kategorien ist bereits angelegt. Jede Kategorie gehört zu einem steuerlichen Bereich (ideeller Bereich, Vermögensverwaltung, Zweckbetrieb, wirtschaftlicher Geschäftsbetrieb) — diese Zuordnung steuert später allein die Einnahmen-Überschuss-Rechnung. Im Zweifel fragen Sie, wer die Steuererklärung macht.
+
+Jede Kategorie trägt außerdem die Einstellung **Rechnungsnachweis**. Ist sie gesetzt, erinnert das Programm bei Ausgaben in dieser Kategorie an eine fehlende Rechnungsnummer, indem es die Zelle rot hinterlegt (siehe *Buchungen erfassen, ändern und stornieren*). Bei neuen Kategorien ist sie gesetzt. Abwählen lohnt sich dort, wo regelmäßig Geld ohne Eingangsrechnung abfließt — etwa bei zurückgezahlten Mitgliedsbeiträgen; genau dafür wird die Kategorie **Mitgliedsbeiträge** ohne Nachweispflicht ausgeliefert. Auf Einnahmen hat die Einstellung keine Wirkung.
 
 **Optional: Aktivitäten/Veranstaltungen** — eine zweite, freie Zuordnung quer zu den Kategorien: St. Martin, Sommerfest, Projektwoche. Damit beantworten Sie Fragen wie „Was hat das Sommerfest unterm Strich gebracht?", ohne dafür eigene Kategorien anzulegen. Sie können jederzeit später damit anfangen.
 
@@ -198,6 +202,8 @@ Das **Vorzeichen des Betrags** entscheidet über Einnahme oder Ausgabe: `100,00`
 | Gegenkonto Name, IBAN | Wer gezahlt hat oder an wen gezahlt wurde |
 
 **Ändern** — Zeile auswählen, **Bearbeiten…**; ein **Doppelklick auf die Zeile** tut dasselbe. Für Kategorie, Aktivität, Geschäftsjahr, Kontoauszug und Rechnungsnummer geht es schneller direkt in der Tabelle (siehe voriger Abschnitt).
+
+**Rot hinterlegte Rechnungsnummern** sind eine Erinnerung, keine Fehlermeldung: Das Programm färbt die Zelle, wenn zu einer Ausgabe noch keine Rechnungsnummer erfasst ist — dort fehlt also voraussichtlich der Beleg. Ob angemahnt wird, entscheidet allein die Einstellung **Rechnungsnachweis** der jeweiligen Kategorie (siehe *Einstellungen → Kategorien…*). Nicht gefärbt werden nur stornierte Buchungen: Sie sind gesperrt, eine Rechnungsnummer ließe sich dort gar nicht mehr eintragen.
 
 **Stornieren statt löschen** — Buchungen werden nie gelöscht. **Stornieren** markiert die Buchung als storniert; sie bleibt sichtbar, wird aber durchgestrichen dargestellt und zählt in keinem Bericht und keinem Saldo mehr mit. So bleibt nachvollziehbar, dass es sie gab — genau das will eine Kassenprüfung sehen.
 
@@ -288,7 +294,7 @@ Der Reiter **Mitglieder** funktioniert wie die Buchungsansicht: eine Tabelle, Sp
 
 **Aktiv oder inaktiv statt löschen**
 
-Wer austritt, wird auf **Inaktiv** gesetzt, nicht gelöscht. So bleiben die Beiträge vergangener Jahre nachvollziehbar. Die Schaltflächen **Alle**, **Aktive** und **Inaktive** über der Tabelle schalten zwischen den Ansichten um.
+Wer austritt, wird auf **Inaktiv** gesetzt, nicht gelöscht. So bleiben die Beiträge vergangener Jahre nachvollziehbar. Die Schaltflächen **Alle**, **Aktive** und **Inaktive** über der Tabelle schalten zwischen den Ansichten um. Beim Öffnen der Ansicht steht der Filter auf **Aktive** — das ist der Bestand, mit dem Sie im Alltag arbeiten. Vermissen Sie ein Mitglied, ist es vermutlich ausgetreten: **Alle** zeigt es wieder.
 
 **Löschen** gibt es trotzdem — für Fehleingaben. Nach einer Rückfrage ist der Eintrag weg; mehrere markierte Zeilen auf einmal ebenso. Für ausgetretene Mitglieder ist das der falsche Weg.
 
@@ -413,11 +419,13 @@ Die Excel-Dateien und die PDF-Berichte sind der Grund, warum diese Sicherung meh
 | „Neben diesem Skript liegt keine Datei namens Sterntaler\*.jar." | Programmdatei und Startskript liegen in verschiedenen Ordnern | Beide in denselben Ordner legen — das Skript startet nur die Programmdatei neben sich |
 | „Dieses Geschäftsjahr ist abgeschlossen und kann nicht mehr geändert werden." | Die Buchung liegt in einem abgeschlossenen Jahr | Jahr unter **Einstellungen → Geschäftsjahre…** wieder öffnen, korrigieren, erneut abschließen |
 | Beleg lässt sich nicht hochladen | Die Buchung hat noch keine Rechnungsnummer | Rechnungsnummer eintragen, dann erneut hochladen |
+| Eine Rechnungsnummer wird rot angemahnt, obwohl es keine Rechnung gibt | Die Kategorie verlangt einen Rechnungsnachweis | **Einstellungen → Kategorien…**, Kategorie wählen, **Rechnungsnachweis** abwählen |
 | Hinweis, es sei noch kein Konto angelegt | Die Kasse ist frisch | **Einstellungen → Konto-Einstellungen…** |
 | Der Endsaldo passt nicht zum Kontoauszug | Buchungen fehlen, sind doppelt oder hängen im falschen Jahr | Kassenprüfbericht erzeugen und Zeile für Zeile gegen den Auszug prüfen |
 | Saldo-Spalte wirkt falsch | Der Startsaldo des Geschäftsjahres stimmt nicht | Startsaldo prüfen — er muss der Endsaldo des Vorjahres sein |
 | Bankabruf bringt nichts | Zeitraum, Zugangsdaten oder PIN | Zeitraum prüfen; Zugangsdaten in den Konto-Einstellungen gegen die Angaben der Bank halten |
 | Ein Umsatz fehlt nach dem Abruf | Er war schon da, oder sein Jahr ist abgeschlossen | Spalte **Bereits importiert?** im Abrufdialog ansehen |
+| Ein Mitglied fehlt in der Mitgliederliste | Der Filter über der Tabelle steht auf **Aktive**, das Mitglied ist ausgetreten | Auf **Alle** umschalten |
 | Mitgliederimport bricht komplett ab | Mindestens eine Zeile ist fehlerhaft | Das Programm listet alle Fehler auf; Datei korrigieren und erneut importieren — es wurde nichts übernommen |
 | Ein Bericht hat keinen Briefkopf | Vereinsdaten fehlen | **Einstellungen → Vereinsdaten…** ausfüllen |
 | **Post → Spendenbescheinigung zur Buchung…** ist grau | Es ist keine passende Buchung markiert, oder der Reiter **Mitglieder** steht im Vordergrund | Im Reiter **Buchungen** genau eine nicht stornierte Einzahlung markieren |

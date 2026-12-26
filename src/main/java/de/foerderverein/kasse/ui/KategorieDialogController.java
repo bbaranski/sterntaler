@@ -24,9 +24,11 @@ public class KategorieDialogController {
     @FXML private TableView<Kategorie> kategorienTable;
     @FXML private TableColumn<Kategorie, String> nameColumn;
     @FXML private TableColumn<Kategorie, String> bereichColumn;
+    @FXML private TableColumn<Kategorie, String> rechnungsnachweisColumn;
     @FXML private TextField nameField;
     @FXML private ComboBox<Bereich> bereichCombo;
     @FXML private CheckBox aktivCheck;
+    @FXML private CheckBox rechnungsnachweisCheck;
     @FXML private Label fehlerLabel;
 
     private Kategorie ausgewaehlt;
@@ -39,6 +41,8 @@ public class KategorieDialogController {
     private void initialize() {
         nameColumn.setCellValueFactory(cd -> new ReadOnlyStringWrapper(cd.getValue().getName()));
         bereichColumn.setCellValueFactory(cd -> new ReadOnlyStringWrapper(cd.getValue().getBereich().name()));
+        rechnungsnachweisColumn.setCellValueFactory(cd -> new ReadOnlyStringWrapper(
+                cd.getValue().isRechnungsnachweisErforderlich() ? "erforderlich" : "nicht nötig"));
         bereichCombo.setItems(FXCollections.observableArrayList(Bereich.values()));
         kategorienTable.setItems(kategorien);
 
@@ -58,11 +62,13 @@ public class KategorieDialogController {
             nameField.clear();
             bereichCombo.setValue(Bereich.IDEELLER_BEREICH);
             aktivCheck.setSelected(true);
+            rechnungsnachweisCheck.setSelected(true);
             return;
         }
         nameField.setText(kategorie.getName());
         bereichCombo.setValue(kategorie.getBereich());
         aktivCheck.setSelected(kategorie.isAktiv());
+        rechnungsnachweisCheck.setSelected(kategorie.isRechnungsnachweisErforderlich());
     }
 
     @FXML
@@ -79,6 +85,7 @@ public class KategorieDialogController {
             ziel.setName(nameField.getText());
             ziel.setBereich(bereichCombo.getValue());
             ziel.setAktiv(aktivCheck.isSelected());
+            ziel.setRechnungsnachweisErforderlich(rechnungsnachweisCheck.isSelected());
             ctx.kategorieService.save(ziel);
             lade();
             onNeu();

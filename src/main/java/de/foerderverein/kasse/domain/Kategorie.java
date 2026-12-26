@@ -7,6 +7,11 @@ public class Kategorie {
     private Bereich bereich = Bereich.IDEELLER_BEREICH;
     private boolean aktiv = true;
 
+    /** Ob eine Ausgabe in dieser Kategorie einen Rechnungsnachweis braucht - siehe
+     * {@link Buchung#fehlendeRechnungsnummer(Kategorie)}. Voreingestellt ja: Wer eine neue
+     * Kategorie anlegt, erwartet eher die Erinnerung als deren Fehlen. */
+    private boolean rechnungsnachweisErforderlich = true;
+
     public Long getId() {
         return id;
     }
@@ -37,6 +42,14 @@ public class Kategorie {
 
     public void setAktiv(boolean aktiv) {
         this.aktiv = aktiv;
+    }
+
+    public boolean isRechnungsnachweisErforderlich() {
+        return rechnungsnachweisErforderlich;
+    }
+
+    public void setRechnungsnachweisErforderlich(boolean rechnungsnachweisErforderlich) {
+        this.rechnungsnachweisErforderlich = rechnungsnachweisErforderlich;
     }
 
     @Override
